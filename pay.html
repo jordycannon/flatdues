@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay your dues · FlatDues</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>.wrap{max-width:460px}.method{display:flex;justify-content:space-between;align-items:center;margin-top:10px}</style>
+</head>
+<body>
+<div class="wrap">
+<nav><span class="logo"><span>✓</span>FlatDues</span></nav>
+
+<div id="bad" class="card hide"><h2>This link doesn't work</h2><p class="mut">Ask your club organizer to send you a new pay link.</p></div>
+
+<div id="good" class="hide">
+  <p class="mut" id="pClub"></p>
+  <h1 id="pHi"></h1>
+  <div class="card">
+    <p class="mut" id="pRound"></p>
+    <div class="big" id="pAmt"></div>
+    <div class="links" id="pLinks"></div>
+  </div>
+  <div class="card">
+    <h2>Already paid?</h2>
+    <p class="mut" style="margin-bottom:12px">Let your organizer know so they can mark you as paid.</p>
+    <a class="btn ghost full" id="pDone">I've paid</a>
+  </div>
+  <p class="foot">Your payment goes straight to the club. <a href="index.html" style="color:var(--g8);font-weight:600">FlatDues</a></p>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let d=null;
+try{d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){}
+if(!d||!d.c||!d.a||!d.p){$('bad').classList.remove('hide')}else{
+  const amt=Math.round(d.a),note=encodeURIComponent(`${d.r} - ${d.m}`);
+  $('pClub').textContent=d.c;
+  $('pHi').textContent=`Hi ${d.m.split(' ')[0]}, your dues are ready`;
+  $('pRound').textContent=d.r;
+  $('pAmt').textContent='$'+amt;
+  const L=[];
+  if(d.p.venmo)L.push(`<a class="btn full" href="https://venmo.com/${encodeURIComponent(d.p.venmo)}?txn=pay&amount=${amt}&note=${note}">Pay $${amt} with Venmo</a>`);
+  if(d.p.paypal)L.push(`<a class="btn full" href="https://paypal.me/${encodeURIComponent(d.p.paypal)}/${amt}">Pay $${amt} with PayPal</a>`);
+  if(d.p.cash)L.push(`<a class="btn full" href="https://cash.app/$${encodeURIComponent(d.p.cash)}/${amt}">Pay $${amt} with Cash App</a>`);
+  if(d.p.zelle)L.push(`<div class="method card" style="margin:10px 0 0;padding:14px 16px"><div><b>Zelle</b><br><span class="mut">${esc(d.p.zelle)}</span></div><button class="btn ghost small" id="zCopy">Copy</button></div>`);
+  $('pLinks').innerHTML=L.join('');
+  if(d.p.zelle)$('zCopy').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(d.p.zelle):Promise.reject()).then(()=>{const t=$('toast');t.textContent='Copied';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500)},()=>prompt('Copy:',d.p.zelle))};
+  if(d.e){$('pDone').href=`mailto:${encodeURIComponent(d.e)}?subject=${encodeURIComponent('Paid: '+d.r+' - '+d.m)}&body=${encodeURIComponent(`Hi! I just paid my ${d.r} ($${amt}) for ${d.c}.\n\n- ${d.m}`)}`}
+  else{$('pDone').parentElement.classList.add('hide')}
+  $('good').classList.remove('hide');
+}
+</script>
+</body>
+</html>
