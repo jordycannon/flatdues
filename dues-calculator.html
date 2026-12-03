@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Club Dues Calculator – Split costs per member | FlatDues</title>
+<meta name="description" content="Free club dues calculator. Enter your club's costs and number of members to see exactly how much each person should pay per month, per season or per year.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.costs .c{display:grid;grid-template-columns:1fr 120px 36px;gap:8px;margin-bottom:8px}
+.costs button{border:none;background:var(--g1);border-radius:10px;cursor:pointer;font-size:18px;color:var(--g8)}
+.add{margin-top:4px;background:none;border:1px dashed var(--g4);color:var(--g8);padding:10px;border-radius:10px;width:100%;font:inherit;font-weight:600;cursor:pointer}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px;text-align:center}
+.result .big{font-size:44px;font-weight:800;line-height:1.1}
+.result .small{color:var(--g2);font-size:15px;margin-top:6px}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.btn.alt{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html">Open app →</a></nav>
+
+<h1>Free Club Dues Calculator</h1>
+<p class="sub">Add up what your club spends, enter how many members you have, and see exactly what each person should pay.</p>
+
+<div class="card">
+  <label>Club costs</label>
+  <div class="costs" id="costs"></div>
+  <button class="add" id="add">+ Add a cost</button>
+
+  <div class="row">
+    <div>
+      <label for="members">Number of members</label>
+      <input id="members" type="number" min="1" value="12">
+    </div>
+    <div>
+      <label for="period">Costs above are per</label>
+      <select id="period">
+        <option value="1">Month</option>
+        <option value="3">Season (3 months)</option>
+        <option value="12" selected>Year</option>
+      </select>
+    </div>
+  </div>
+  <label for="buffer">Extra buffer for surprises (%)</label>
+  <input id="buffer" type="number" min="0" value="10">
+
+  <div class="result">
+    <div class="small">Each member pays</div>
+    <div class="big" id="per">$0</div>
+    <div class="small" id="breakdown"></div>
+  </div>
+</div>
+
+<div class="cta">
+  <h3>Now collect it without chasing anyone 💸</h3>
+  <p>FlatDues sends each member their own pay link (Venmo, PayPal, Cash App or Zelle) and shows you who's paid at a glance.</p>
+  <a class="btn" href="./">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+
+<article>
+  <h2>How to set club dues</h2>
+  <p>A fair dues amount covers what the club actually spends, split evenly across members, plus a small buffer so you're not short when something unexpected comes up.</p>
+  <ul>
+    <li><b>List every cost:</b> field or room rental, equipment, uniforms, league fees, snacks, end-of-season events.</li>
+    <li><b>Pick a period:</b> monthly dues are easier for members to pay; yearly dues are less to track.</li>
+    <li><b>Add a 5–15% buffer:</b> someone always pays late or drops out mid-season.</li>
+    <li><b>Round up:</b> $23.40 becomes $25. It's easier to remember and pay.</li>
+  </ul>
+  <h2>How to collect dues without awkward texts</h2>
+  <p>The hardest part isn't the math, it's getting everyone to actually pay. Send each person a clear amount and an easy way to pay, keep one list of who's paid, and send a single friendly reminder instead of chasing people one by one. That's exactly what <a href="./">FlatDues</a> does for you.</p>
+</article>
+
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+
+<script>
+const costs=document.getElementById('costs');
+const start=[["Field / room rental",600],["Equipment",240],["League fees",300]];
+function addRow(name="",amt=""){
+  const d=document.createElement('div');d.className='c';
+  d.innerHTML='<input placeholder="Cost name" value="'+name+'"><input type="number" min="0" placeholder="$" value="'+amt+'"><button aria-label="Remove">×</button>';
+  d.querySelector('button').onclick=()=>{d.remove();calc()};
+  d.querySelectorAll('input').forEach(i=>i.oninput=calc);
+  costs.appendChild(d);
+}
+start.forEach(r=>addRow(...r));
+document.getElementById('add').onclick=()=>{addRow();calc()};
+['members','period','buffer'].forEach(id=>document.getElementById(id).oninput=calc);
+function money(n){return '$'+(Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function calc(){
+  let total=0;costs.querySelectorAll('.c').forEach(c=>{total+=parseFloat(c.querySelectorAll('input')[1].value)||0});
+  const m=Math.max(1,parseInt(document.getElementById('members').value)||1);
+  const p=parseInt(document.getElementById('period').value);
+  const b=(parseFloat(document.getElementById('buffer').value)||0)/100;
+  const withBuf=total*(1+b);const each=withBuf/m;const monthly=each/p;
+  const label={1:'month',3:'season',12:'year'}[p];
+  document.getElementById('per').textContent=money(each)+' / '+label;
+  document.getElementById('breakdown').textContent=money(withBuf)+' total incl. buffer'+(p>1?' · about '+money(monthly)+' per month':'');
+}
+calc();
+</script>
+</body>
+</html>
