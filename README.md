@@ -1,0 +1,18 @@
+# FlatDues – collect club dues without the awkward texts
+
+**Live app:** https://jordycannon.github.io/flatdues
+
+FlatDues helps small clubs, teams and groups collect dues. Add your members, send each one a personal pay link, and they pay you directly with **Venmo, PayPal, Cash App or Zelle**. A simple tracker shows who's paid and who still owes.
+
+- ✅ Pay links for every member
+- ✅ Venmo, PayPal, Cash App and Zelle supported
+- ✅ One page to see who's paid
+- 💸 Money goes straight to the organizer, never through FlatDues
+
+## Free tools
+- [Club Dues Calculator](https://jordycannon.github.io/flatdues/dues-calculator.html) – work out what each member should pay per month, season or year.
+
+## More apps
+FlatDues is app #1 from [Cannon Labs](https://jordycannon.github.io) – one new web app every month. [Get each new app by email](https://tally.so/r/NqWbQN).
+
+Built by [Jordy Cannon](https://x.com/jordycannon_).
