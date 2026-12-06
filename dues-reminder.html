@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Dues Reminder Message Generator – Texts that get people to pay | FlatDues</title>
+<meta name="description" content="Free dues reminder generator. Enter your club, amount and due date and get a ready-to-send reminder text or email in a friendly, short, firm or last-call tone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html">Open app →</a></nav>
+
+<h1>Free Dues Reminder Generator</h1>
+<p class="sub">Fill in a few details and get a ready-to-send reminder for your group chat, text or email. No awkward wording, no chasing.</p>
+
+<div class="card">
+  <div class="row">
+    <div><label for="club">Club or team name</label><input id="club" value="Sunday Soccer"></div>
+    <div><label for="amount">Amount due ($)</label><input id="amount" type="number" min="0" value="25"></div>
+  </div>
+  <div class="row">
+    <div><label for="what">What it's for</label><input id="what" value="this season's dues"></div>
+    <div><label for="due">Due date</label><input id="due" value="Friday"></div>
+  </div>
+  <div class="row">
+    <div>
+      <label for="method">How to pay</label>
+      <select id="method">
+        <option>Venmo</option><option>PayPal</option><option>Cash App</option><option>Zelle</option><option>cash</option>
+      </select>
+    </div>
+    <div><label for="handle">Your handle / email (optional)</label><input id="handle" placeholder="@yourname"></div>
+  </div>
+  <div class="row">
+    <div><label for="from">Your name</label><input id="from" value="Alex"></div>
+    <div><label for="name">Member's name (optional)</label><input id="name" placeholder="Leave blank for a group message"></div>
+  </div>
+  <label>Tone</label>
+  <div class="tones" id="tones">
+    <button data-t="friendly" class="on">Friendly</button>
+    <button data-t="short">Short</button>
+    <button data-t="firm">Firm</button>
+    <button data-t="last">Last call</button>
+  </div>
+
+  <div class="result">
+    <div class="small">Your reminder</div>
+    <div id="msg"></div>
+    <button class="copy" id="copy">Copy message</button>
+  </div>
+</div>
+
+<div class="cta">
+  <h3>Tired of sending reminders at all? 💸</h3>
+  <p>FlatDues gives each member their own pay link and shows you who's paid at a glance, so you only remind the people who actually owe.</p>
+  <a class="btn" href="./">Try FlatDues</a>
+  <a class="btn alt" href="./dues-calculator.html">Free dues calculator</a>
+</div>
+
+<article>
+  <h2>How to remind people to pay dues</h2>
+  <p>Most people who haven't paid aren't avoiding it. They forgot, or paying felt like a hassle. A good reminder fixes both: it says exactly how much, by when, and how to pay, in one message.</p>
+  <ul>
+    <li><b>Put the amount and date up front.</b> "$25 by Friday" beats a long explanation.</li>
+    <li><b>Make paying one tap.</b> Include your Venmo, PayPal or Cash App handle right in the message.</li>
+    <li><b>Start friendly, then get firmer.</b> Send a friendly reminder first, a short nudge a few days later, and a firm "last call" only if you need to.</li>
+    <li><b>Remind only the people who owe.</b> Messaging the whole group again annoys everyone who already paid.</li>
+  </ul>
+  <h2>When to send dues reminders</h2>
+  <p>A simple schedule works for most clubs: one message a week before dues are due, one the day before, and one the day after for anyone who still hasn't paid. Keep a list of who's paid so you're not guessing. That's what <a href="./">FlatDues</a> tracks for you.</p>
+</article>
+
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs · <a href="https://tally.so/r/NqWbQN">Get my new app every month</a></span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+
+<script>
+let tone='friendly';
+const $=id=>document.getElementById(id);
+function v(id){return $(id).value.trim()}
+function build(){
+  const club=v('club')||'the club', amt=v('amount'), what=v('what')||'dues', due=v('due'), m=$('method').value, h=v('handle'), from=v('from'), name=v('name');
+  const money=amt?'$'+amt:'your dues';
+  const hi=name?'Hi '+name+'!':'Hi everyone!';
+  const hey=name?'Hey '+name+',':'Hey all,';
+  const pay=m==='cash'?'Cash works, just bring it next time we meet.':'You can pay with '+m+(h?' to '+h:'')+'.';
+  const by=due?' by '+due:'';
+  const sign=from?'\n\n– '+from:'';
+  const t={
+    friendly:hi+' Quick reminder that '+what+' for '+club+' ('+money+') '+(due?'are due '+due:'are due soon')+'. '+pay+' Thanks so much, it really helps keep things running! 🙌'+sign,
+    short:hey+' '+money+' for '+club+' due'+by+'. '+pay+' Thanks!'+sign,
+    firm:hey+' '+what+' for '+club+' ('+money+') '+(due?'were due '+due:'are now due')+(name?' and still show as unpaid. Please send it today. ':'. If you haven\'t paid yet, please send it today. ')+pay+' Let me know if something\'s come up.'+sign,
+    last:(name?name+', last':'Last')+' call for '+what+' for '+club+' ('+money+'). '+(due?'If it\'s not in by '+due+', ':'If it\'s not in soon, ')+'I\'ll have to take you off the list for now. '+pay+sign
+  };
+  $('msg').textContent=t[tone];
+}
+document.querySelectorAll('#tones button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tones button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tone=b.dataset.t;build();
+});
+['club','amount','what','due','method','handle','from','name'].forEach(id=>$(id).oninput=build);
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Copied ✓'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('msg'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent='Selected, press copy'}
+  setTimeout(()=>$('copy').textContent='Copy message',1800);
+};
+build();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
