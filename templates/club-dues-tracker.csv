@@ -1,0 +1,7 @@
+Member,Email or phone,Amount due,Due date,Paid?,Date paid,Paid with,Notes
+Alex Martinez,,25,2027-01-15,Yes,2027-01-10,Venmo,
+Jordan Lee,,25,2027-01-15,No,,,Reminded 1/12
+Sam Kim,,25,2027-01-15,Yes,2027-01-14,PayPal,
+Riley Patel,,25,2027-01-15,No,,,
+,,,,,,,
+TOTAL COLLECTED,,,,,,,Add up "Amount due" where Paid? = Yes
