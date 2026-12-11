@@ -533,7 +533,7 @@ $('restoreFile').onchange=()=>{
   r.readAsText(f);
 };
 
-if(club){save();render();show('dash')}else{openSetup()}
+if(club){save();render();show('dash')}else{openSetup();const q=new URLSearchParams(location.search),a=Math.round(Number(q.get('amount')));if(a>0&&!$('cAmt').value)$('cAmt').value=a}
 </script>
 <script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

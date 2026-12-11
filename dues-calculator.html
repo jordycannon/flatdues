@@ -76,6 +76,7 @@ footer a{color:var(--g8);font-weight:600}
     <div class="small">Each member pays</div>
     <div class="big" id="per">$0</div>
     <div class="small" id="breakdown"></div>
+    <a class="btn" id="useIt" href="./app.html" style="margin-top:12px;display:inline-block">Collect this from your members with FlatDues →</a>
   </div>
 </div>
 
@@ -127,6 +128,7 @@ function calc(){
   const withBuf=total*(1+b);const each=withBuf/m;const monthly=each/p;
   const label={1:'month',3:'season',12:'year'}[p];
   document.getElementById('per').textContent=money(each)+' / '+label;
+  const r=Math.ceil(each);document.getElementById('useIt').textContent='Collect $'+r+' from each member with FlatDues →';document.getElementById('useIt').href='./app.html?amount='+r+'&ref=calculator';
   document.getElementById('breakdown').textContent=money(withBuf)+' total incl. buffer'+(p>1?' · about '+money(monthly)+' per month':'');
 }
 calc();
