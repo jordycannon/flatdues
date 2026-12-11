@@ -9,6 +9,21 @@
 <link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+<style>
+.part{background:#FAEEDA;color:#854F0B}.waived{background:#EEF0F3;color:#4A5160}
+textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:140px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--g4)}
+.linkbtn{background:none;border:none;font:inherit;font-size:14px;font-weight:600;color:var(--g6);cursor:pointer;padding:0;text-decoration:underline}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+dialog{margin:auto;border:none;border-radius:18px;padding:22px;width:min(380px,calc(100vw - 32px));color:var(--ink);font-family:inherit}
+dialog::backdrop{background:rgba(23,52,4,.35)}
+dialog h2{margin-bottom:4px}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts .btn{width:100%}
+.partrow{display:flex;gap:8px;margin-top:4px}.partrow input{flex:1}
+.err{color:var(--red);font-size:14px;margin-top:8px;min-height:1em}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -21,7 +36,8 @@
 <div id="setup" class="hide">
   <h1>Set up your club</h1>
   <p class="mut">Takes about two minutes. You can change any of this later.</p>
-  <div class="card">
+  <p class="mut" id="restoreHint" style="margin-top:6px">Moving from another phone or computer? <button class="linkbtn" id="restoreBtn1">Restore from a backup file</button></p>
+  <div class="card" style="margin-top:16px">
     <h2>Your club</h2>
     <label for="cName">Club name</label>
     <input id="cName" placeholder="Riverside Youth Soccer">
@@ -64,6 +80,27 @@
       <button class="btn" id="addBtn">Add</button>
     </div>
     <input id="mEmail" type="email" placeholder="Member email (optional)" style="margin-top:8px">
+    <p style="margin-top:12px"><button class="linkbtn" id="pasteToggle">Add a lot at once: paste a list</button></p>
+    <div id="pasteBox" class="hide" style="margin-top:10px">
+      <label for="pasteText" style="margin-top:0">Paste names from a group chat or spreadsheet</label>
+      <textarea id="pasteText" placeholder="Alex Martinez, alex@email.com&#10;Jordan Lee&#10;Sam Kim, sam@email.com"></textarea>
+      <p class="hint">One person per line. Emails are optional and get picked up automatically.</p>
+      <div class="btnrow">
+        <button class="btn" id="pasteAdd">Add everyone</button>
+        <button class="btn ghost" id="pasteCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Backup</h2>
+    <p class="mut">Your list is only saved in this browser. Download a backup now and then, so clearing your browser or switching phones never loses who's paid.</p>
+    <div class="btnrow">
+      <button class="btn" id="backupBtn">Download backup</button>
+      <button class="btn ghost" id="csvBtn">Download spreadsheet (CSV)</button>
+      <button class="btn ghost" id="restoreBtn2">Restore a backup</button>
+    </div>
+    <p class="hint" id="lastBackup"></p>
   </div>
 
   <div class="card">
@@ -74,6 +111,25 @@
   <p class="foot">Your club's info is saved on this device.</p>
 </div>
 </div>
+
+<dialog id="stDlg">
+  <h2 id="stName"></h2>
+  <p class="mut" id="stDue"></p>
+  <div class="opts">
+    <button class="btn" data-st="paid">Paid in full</button>
+    <button class="btn ghost" data-st="owes">Owes</button>
+    <button class="btn ghost" data-st="waived">Waived (scholarship or free)</button>
+  </div>
+  <label for="stPart">Part paid: how much have they paid so far?</label>
+  <div class="partrow">
+    <input id="stPart" type="number" min="1" step="1" inputmode="numeric" placeholder="25">
+    <button class="btn" id="stPartSave">Save</button>
+  </div>
+  <p class="err" id="stErr"></p>
+  <div style="text-align:center;margin-top:6px"><button class="linkbtn" id="stClose">Close</button></div>
+</dialog>
+
+<input type="file" id="restoreFile" accept=".json,application/json" class="hide">
 <div class="toast" id="toast"></div>
 
 <script>
@@ -83,10 +139,16 @@ let club=load();
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(club))}catch(e){}}
-function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function initials(n){return n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function money(n){return '$'+Math.round(n).toLocaleString()}
+
+// Member status: waived, paid (full), part (some paid), owes
+function status(m){if(m.waived)return 'waived';if(m.paid)return 'paid';if(m.part>0)return 'part';return 'owes'}
+function got(m){const s=status(m);return s==='paid'?club.amount:s==='part'?Math.min(m.part,club.amount):0}
+function left(m){return status(m)==='waived'?0:Math.max(club.amount-got(m),0)}
+function setStatus(m,s,part){m.paid=s==='paid';m.waived=s==='waived';m.part=s==='part'?part:0}
 
 function show(view){
   $('setup').classList.toggle('hide',view!=='setup');
@@ -99,6 +161,7 @@ function openSetup(){
   $('cName').value=c.name||'';$('cRound').value=c.round||'';$('cAmt').value=c.amount||'';$('cEmail').value=c.email||'';
   $('pVenmo').value=p.venmo||'';$('pPaypal').value=p.paypal||'';$('pCash').value=p.cash||'';$('pZelle').value=p.zelle||'';
   $('saveSetup').textContent=club?'Save changes':'Save and add members';
+  $('restoreHint').classList.toggle('hide',!!club);
   show('setup');
 }
 
@@ -115,37 +178,83 @@ $('saveSetup').onclick=()=>{
 $('editBtn').onclick=openSetup;
 
 function payLink(m){
-  const d={c:club.name,r:club.round,a:club.amount,m:m.name,e:club.email,p:club.pay};
+  const d={c:club.name,r:club.round,a:left(m)||club.amount,m:m.name,e:club.email,p:club.pay};
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   return new URL('pay.html#'+b,location.href).href;
 }
 
+function pillText(m){
+  const s=status(m);
+  if(s==='paid')return 'Paid';
+  if(s==='waived')return 'Waived';
+  if(s==='part')return 'Paid '+money(got(m))+' · owes '+money(left(m));
+  return 'Owes '+money(club.amount);
+}
+
 function render(){
   $('dName').textContent=club.name;$('dRound').textContent=club.round;
-  const n=club.members.length,paid=club.members.filter(m=>m.paid).length;
-  $('dTotal').textContent=money(paid*club.amount)+' of '+money(n*club.amount);
-  $('dBar').style.width=(n?Math.round(paid/n*100):0)+'%';
-  $('dCount').textContent=n?`${paid} of ${n} paid · ${n-paid} still owe`:'Add your first member below.';
-  $('list').innerHTML=club.members.map((m,i)=>`
+  const ms=club.members,count=s=>ms.filter(m=>status(m)===s).length;
+  const paid=count('paid'),part=count('part'),waived=count('waived'),owes=count('owes');
+  const collected=ms.reduce((a,m)=>a+got(m),0),expected=ms.reduce((a,m)=>a+(status(m)==='waived'?0:club.amount),0);
+  $('dTotal').textContent=money(collected)+' of '+money(expected);
+  $('dBar').style.width=(expected?Math.min(100,Math.round(collected/expected*100)):0)+'%';
+  if(!ms.length){$('dCount').textContent='Add your first member below.'}
+  else{
+    const bits=[`${paid} of ${ms.length-waived} paid`];
+    if(part)bits.push(`${part} part paid`);
+    bits.push(`${owes} still owe`);
+    if(waived)bits.push(`${waived} waived`);
+    $('dCount').textContent=bits.join(' · ');
+  }
+  $('list').innerHTML=ms.map((m,i)=>{const s=status(m),open=s==='owes'||s==='part';return `
     <div class="row">
       <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}${m.email?`<small>${esc(m.email)}</small>`:''}</div></div>
       <div class="acts">
-        <button class="btn ghost small" data-copy="${i}">Copy link</button>
-        ${m.email?`<button class="btn ghost small" data-mail="${i}">Email</button>`:''}
-        <button class="pill ${m.paid?'paid':'owes'}" data-toggle="${i}">${m.paid?'Paid':'Owes '+money(club.amount)}</button>
+        ${open?`<button class="btn ghost small" data-copy="${i}">Copy link</button>`:''}
+        ${open&&m.email?`<button class="btn ghost small" data-mail="${i}">Email</button>`:''}
+        <button class="pill ${s}" data-status="${i}" aria-label="Change status for ${esc(m.name)}">${pillText(m)}</button>
         <button class="x" data-del="${i}" aria-label="Remove ${esc(m.name)}">×</button>
       </div>
-    </div>`).join('');
+    </div>`}).join('');
+  const lb=club.lastBackup;
+  $('lastBackup').textContent=lb?'Last backup: '+new Date(lb).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'No backup yet.';
 }
+
+// Status picker
+let stIdx=null;
+function openStatus(i){
+  stIdx=i;const m=club.members[i];
+  $('stName').textContent=m.name;
+  $('stDue').textContent=`${club.round}: ${money(club.amount)}`;
+  $('stPart').value=status(m)==='part'?m.part:'';$('stErr').textContent='';
+  const d=$('stDlg');if(d.showModal)d.showModal();else d.setAttribute('open','');
+}
+function closeStatus(){const d=$('stDlg');if(d.close)d.close();else d.removeAttribute('open');stIdx=null}
+$('stDlg').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{
+  if(stIdx==null)return;setStatus(club.members[stIdx],b.dataset.st);save();render();closeStatus();
+});
+function savePart(){
+  if(stIdx==null)return;
+  const v=Math.round(Number($('stPart').value));
+  if(!v||v<1){$('stErr').textContent='Type how much they paid.';return}
+  const m=club.members[stIdx];
+  if(v>=club.amount)setStatus(m,'paid');else setStatus(m,'part',v);
+  save();render();closeStatus();
+}
+$('stPartSave').onclick=savePart;
+$('stPart').onkeydown=e=>{if(e.key==='Enter')savePart()};
+$('stClose').onclick=closeStatus;
+$('stDlg').addEventListener('click',e=>{if(e.target===$('stDlg'))closeStatus()});
 
 $('list').onclick=e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.toggle!=null){const m=club.members[t.dataset.toggle];m.paid=!m.paid;save();render();}
+  if(t.dataset.status!=null)openStatus(+t.dataset.status);
   if(t.dataset.del!=null){const m=club.members[t.dataset.del];if(confirm('Remove '+m.name+'?')){club.members.splice(t.dataset.del,1);save();render();}}
   if(t.dataset.copy!=null){const link=payLink(club.members[t.dataset.copy]);
     (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast('Pay link copied'),()=>prompt('Copy this link:',link));}
   if(t.dataset.mail!=null){const m=club.members[t.dataset.mail];
-    const body=`Hi ${m.name.split(' ')[0]},\n\n${club.round} for ${club.name} are ${money(club.amount)}. You can pay here:\n${payLink(m)}\n\nThanks!`;
+    const due=left(m),msg=status(m)==='part'?`You've paid ${money(got(m))} of your ${club.round} for ${club.name}. The ${money(due)} left`:`${club.round} for ${club.name} are ${money(due)}. You`;
+    const body=`Hi ${m.name.split(' ')[0]},\n\n${msg} can ${status(m)==='part'?'be paid':'pay'} here:\n${payLink(m)}\n\nThanks!`;
     location.href=`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(club.round+' for '+club.name)}&body=${encodeURIComponent(body)}`;}
 };
 
@@ -157,9 +266,77 @@ function addMember(){
 $('addBtn').onclick=addMember;
 $('mName').onkeydown=e=>{if(e.key==='Enter')addMember()};
 
+// Paste a roster
+const EMAIL=/[^\s,;<>"'()\t]+@[^\s,;<>"'()\t]+\.[^\s,;<>"'()\t]+/;
+function parseRoster(text){
+  const out=[];
+  text.split(/\r?\n/).forEach(line=>{
+    let raw=line.trim();if(!raw)return;
+    const em=(raw.match(EMAIL)||[''])[0];
+    let name=raw.replace(em,' ').replace(/[<>()"]/g,' ').replace(/^\s*(\d+[.)]|[-*•])\s+/,'').split(/[\t,;|]/).map(s=>s.trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+    if(/^(names?|full name|member|members|players?)( email| e-mail)?$/i.test(name)&&!em)return; // header row
+    if(!name&&em)name=em.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+    if(!name)return;
+    out.push({name,email:em});
+  });
+  return out;
+}
+$('pasteToggle').onclick=()=>{$('pasteBox').classList.toggle('hide');if(!$('pasteBox').classList.contains('hide'))$('pasteText').focus()};
+$('pasteCancel').onclick=()=>{$('pasteText').value='';$('pasteBox').classList.add('hide')};
+$('pasteAdd').onclick=()=>{
+  const people=parseRoster($('pasteText').value);
+  if(!people.length){toast('No names found. Put one person per line.');return}
+  const have=new Set(club.members.map(m=>m.name.toLowerCase()));
+  let added=0,skipped=0;
+  people.forEach(p=>{const k=p.name.toLowerCase();if(have.has(k)){skipped++;return}have.add(k);club.members.push({name:p.name,email:p.email,paid:false});added++});
+  save();render();$('pasteText').value='';$('pasteBox').classList.add('hide');
+  toast(`Added ${added} member${added===1?'':'s'}`+(skipped?` (${skipped} already on your list)`:''));
+};
+
+// Backup, CSV and restore
+function slug(s){return (s||'club').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'club'}
+function today(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
+function download(name,text,type){
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('backupBtn').onclick=()=>{
+  club.lastBackup=Date.now();save();
+  download(`flatdues-backup-${slug(club.name)}-${today()}.json`,JSON.stringify({app:'flatdues',version:1,saved:new Date().toISOString(),club},null,2),'application/json');
+  render();toast('Backup downloaded');
+};
+function cell(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+$('csvBtn').onclick=()=>{
+  const label={paid:'Paid',part:'Part paid',owes:'Owes',waived:'Waived'};
+  const rows=[['Name','Email','Status','Dues','Paid so far','Still owes']].concat(club.members.map(m=>[m.name,m.email||'',label[status(m)],status(m)==='waived'?0:club.amount,got(m),left(m)]));
+  download(`flatdues-${slug(club.name)}-${today()}.csv`,'﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
+  toast('Spreadsheet downloaded');
+};
+function validBackup(d){
+  const c=d&&d.app==='flatdues'?d.club:d;
+  if(!c||typeof c.name!=='string'||!(Number(c.amount)>0)||!Array.isArray(c.members)||!c.pay)return null;
+  c.amount=Math.round(Number(c.amount));c.round=c.round||'Dues';
+  c.members=c.members.filter(m=>m&&typeof m.name==='string'&&m.name.trim()).map(m=>({name:m.name.trim(),email:typeof m.email==='string'?m.email:'',paid:!!m.paid,waived:!!m.waived,part:Number(m.part)>0?Math.round(Number(m.part)):0}));
+  return c;
+}
+function pickRestore(){$('restoreFile').value='';$('restoreFile').click()}
+$('restoreBtn1').onclick=pickRestore;$('restoreBtn2').onclick=pickRestore;
+$('restoreFile').onchange=()=>{
+  const f=$('restoreFile').files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let c=null;try{c=validBackup(JSON.parse(r.result))}catch(e){}
+    if(!c){toast("That file isn't a FlatDues backup.");return}
+    if(club&&!confirm(`Replace "${club.name}" on this device with the backup of "${c.name}" (${c.members.length} members)?`))return;
+    club=c;save();render();show('dash');toast(`Restored ${c.members.length} member${c.members.length===1?'':'s'}`);
+  };
+  r.readAsText(f);
+};
+
 $('newRound').onclick=()=>{
   const r=prompt('What are the new dues for?',club.round);if(r===null)return;
-  club.round=r.trim()||club.round;club.members.forEach(m=>m.paid=false);save();render();toast('New round started');
+  club.round=r.trim()||club.round;club.members.forEach(m=>setStatus(m,'owes'));save();render();toast('New round started');
 };
 
 if(club){render();show('dash')}else{openSetup()}
