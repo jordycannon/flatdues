@@ -104,7 +104,7 @@ build();
 <div class="cta">
   <h3>Need a link for every member? 💸</h3>
   <p>FlatDues gives each member their own pay page with Venmo, PayPal, Cash App and Zelle, and shows you who's paid.</p>
-  <a class="btn" href="./?ref=payment-link-generator">Try FlatDues</a>
+  <a class="btn" id="useIt" href="./app.html">Try FlatDues</a>
   <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
 </div>
 <h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
@@ -115,5 +115,6 @@ build();
 </footer>
 </div>
 <script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>(function(){const b=document.getElementById('useIt'),a=document.getElementById('amount'),c=document.getElementById('club');function u(){const v=Math.ceil(parseFloat(a.value)||0);let h='./app.html?ref=link-generator';if(v>0)h+='&amount='+v;if(c&&c.value.trim())h+='&club='+encodeURIComponent(c.value.trim());b.href=h;b.textContent=v>0?'Collect $'+v+' from every member with FlatDues \u2192':'Try FlatDues \u2192'}a.addEventListener('input',u);if(c)c.addEventListener('input',u);u()})();</script>
 </body>
 </html>

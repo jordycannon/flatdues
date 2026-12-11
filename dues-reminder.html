@@ -91,7 +91,7 @@ footer a{color:var(--g8);font-weight:600}
 <div class="cta">
   <h3>Tired of sending reminders at all? 💸</h3>
   <p>FlatDues gives each member their own pay link and shows you who's paid at a glance, so you only remind the people who actually owe.</p>
-  <a class="btn" href="./">Try FlatDues</a>
+  <a class="btn" id="useIt" href="./app.html">Try FlatDues</a>
   <a class="btn alt" href="./dues-calculator.html">Free dues calculator</a>
 </div>
 
@@ -146,5 +146,6 @@ $('copy').onclick=async()=>{
 build();
 </script>
 <script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>(function(){const b=document.getElementById('useIt'),a=document.getElementById('amount'),c=document.getElementById('club');function u(){const v=Math.ceil(parseFloat(a.value)||0);let h='./app.html?ref=reminder';if(v>0)h+='&amount='+v;if(c&&c.value.trim())h+='&club='+encodeURIComponent(c.value.trim());b.href=h;b.textContent=v>0?'Collect $'+v+' from every member with FlatDues \u2192':'Try FlatDues \u2192'}a.addEventListener('input',u);if(c)c.addEventListener('input',u);u()})();</script>
 </body>
 </html>
