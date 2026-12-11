@@ -7,6 +7,9 @@ FlatDues helps small clubs, teams and groups collect dues. Add your members, sen
 - ✅ Pay links for every member
 - ✅ Venmo, PayPal, Cash App and Zelle supported
 - ✅ One page to see who's paid
+- ✅ One-tap reminders by text, email or group chat
+- ✅ Due dates with overdue alerts
+- ✅ Several collections per club (dues, tournament fees, jerseys)
 - 💸 Money goes straight to the organizer, never through FlatDues
 
 ## Free tools

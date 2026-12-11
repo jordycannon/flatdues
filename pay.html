@@ -50,6 +50,9 @@ if(!d||!d.c||!d.a||!d.p){$('bad').classList.remove('hide')}else{
   $('pClub').textContent=d.c;
   $('pHi').textContent=`Hi ${d.m.split(' ')[0]}, your dues are ready`;
   $('pRound').textContent=d.r;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d.u||'')){const dt=new Date(d.u+'T12:00:00'),z=n=>String(n).padStart(2,'0'),n=new Date(),t=`${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}`;
+    const f=dt.toLocaleDateString(undefined,{month:'long',day:'numeric'});
+    $('pRound').textContent=d.r+' · '+(d.u===t?'due today':(t>d.u?'was due ':'due ')+f);}
   $('pAmt').textContent='$'+amt;
   const L=[];
   if(d.p.venmo)L.push(`<a class="btn full" href="https://venmo.com/${encodeURIComponent(d.p.venmo)}?txn=pay&amount=${amt}&note=${note}">Pay $${amt} with Venmo</a>`);
