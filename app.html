@@ -34,6 +34,8 @@ dialog h2{margin-bottom:4px}
 dialog textarea{min-height:150px;font-size:15px}
 input[type=date]{min-height:48px}
 .acts .btn{white-space:nowrap}
+.rate{display:inline-block;font-size:12px;font-weight:600;color:var(--g8);background:var(--g1);padding:1px 8px;border-radius:99px;margin-left:6px}
+.sep{border:none;border-top:1px solid var(--line);margin:18px 0 4px}
 </style>
 </head>
 <body>
@@ -89,6 +91,7 @@ input[type=date]{min-height:48px}
   <div class="card">
     <div class="mhead"><h2>Members</h2><button class="btn small hide" id="remAll"></button></div>
     <div id="list"></div>
+    <p class="hint" id="listHint">Tap someone's status to mark them paid or give them their own amount (family, sibling or student rate).</p>
     <div class="addrow">
       <input id="mName" placeholder="Member name">
       <button class="btn" id="addBtn">Add</button>
@@ -119,7 +122,7 @@ input[type=date]{min-height:48px}
 
   <div class="card">
     <h2>New dues round</h2>
-    <p class="mut" style="margin-bottom:12px">Starting next season? Mark everyone as owing again for this collection and keep your members.</p>
+    <p class="mut" style="margin-bottom:12px">Starting next season? Mark everyone as owing again for this collection and keep your members (and their own amounts).</p>
     <button class="btn ghost" id="newRound">Start a new round</button>
   </div>
   <p class="foot">Your club's info is saved on this device.</p>
@@ -139,6 +142,13 @@ input[type=date]{min-height:48px}
     <input id="stPart" type="number" min="1" step="1" inputmode="numeric" placeholder="25">
     <button class="btn" id="stPartSave">Save</button>
   </div>
+  <hr class="sep">
+  <label for="stAmt">Their amount for this collection ($)</label>
+  <div class="partrow">
+    <input id="stAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="30">
+    <button class="btn ghost" id="stAmtSave">Set</button>
+  </div>
+  <p class="hint" id="stAmtHint">For a family, sibling or student rate. Everyone else pays the club amount.</p>
   <p class="err" id="stErr"></p>
   <div style="text-align:center;margin-top:6px"><button class="linkbtn" id="stClose">Close</button></div>
 </dialog>
@@ -222,8 +232,11 @@ function S(m,c=col()){return m.s[c.id]||(m.s[c.id]={})}
 
 // Member status: waived, paid (full), part (some paid), owes
 function status(m,c=col()){const x=S(m,c);if(x.waived)return 'waived';if(x.paid)return 'paid';if(x.part>0)return 'part';return 'owes'}
-function got(m,c=col()){const s=status(m,c);return s==='paid'?c.amount:s==='part'?Math.min(S(m,c).part,c.amount):0}
-function left(m,c=col()){return status(m,c)==='waived'?0:Math.max(c.amount-got(m,c),0)}
+// What this member is charged: their own amount (family/student rate) or the collection amount
+function due(m,c=col()){const a=Number(S(m,c).amt);return a>0?a:c.amount}
+function custom(m,c=col()){return Number(S(m,c).amt)>0}
+function got(m,c=col()){const s=status(m,c),d=due(m,c);return s==='paid'?d:s==='part'?Math.min(S(m,c).part,d):0}
+function left(m,c=col()){return status(m,c)==='waived'?0:Math.max(due(m,c)-got(m,c),0)}
 function isOpen(m,c=col()){const s=status(m,c);return s==='owes'||s==='part'}
 function setStatus(m,s,part){const x=S(m);x.paid=s==='paid';x.waived=s==='waived';x.part=s==='part'?part:0}
 
@@ -266,7 +279,7 @@ $('saveSetup').onclick=()=>{
 $('editBtn').onclick=openSetup;
 
 function payLink(m){
-  const c=col(),d={c:club.name,r:c.name,a:left(m)||c.amount,m:m.name,e:club.email,p:club.pay};
+  const c=col(),d={c:club.name,r:c.name,a:left(m)||due(m),m:m.name,e:club.email,p:club.pay};
   if(c.due)d.u=c.due;
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   return new URL('pay.html#'+b,location.href).href;
@@ -277,17 +290,18 @@ function pillText(m){
   if(s==='paid')return 'Paid';
   if(s==='waived')return 'Waived';
   if(s==='part')return 'Paid '+money(got(m))+' · owes '+money(left(m));
-  return 'Owes '+money(col().amount);
+  return 'Owes '+money(due(m));
 }
 
 function render(){
   const c=col(),ms=club.members,count=s=>ms.filter(m=>status(m)===s).length;
   $('dName').textContent=club.name;
-  $('dRound').textContent=c.name+' · '+money(c.amount)+' each · '+dueLine(c);
+  const nc=ms.filter(m=>custom(m)).length;
+  $('dRound').textContent=c.name+' · '+money(c.amount)+' each'+(nc?` (${nc} with their own amount)`:'')+' · '+dueLine(c);
   $('cols').innerHTML=club.cols.map(x=>`<button class="chip${x.id===c.id?' on':''}" data-col="${esc(x.id)}">${esc(x.name)}</button>`).join('')+
     `<button class="chip" id="colEdit">Edit</button><button class="chip add" id="colNew">+ New collection</button>`;
   const paid=count('paid'),part=count('part'),waived=count('waived'),owes=count('owes'),late=ms.filter(m=>overdue(m)).length;
-  const collected=ms.reduce((a,m)=>a+got(m),0),expected=ms.reduce((a,m)=>a+(status(m)==='waived'?0:c.amount),0);
+  const collected=ms.reduce((a,m)=>a+got(m),0),expected=ms.reduce((a,m)=>a+(status(m)==='waived'?0:due(m)),0);
   $('dTotal').textContent=money(collected)+' of '+money(expected);
   $('dBar').style.width=(expected?Math.min(100,Math.round(collected/expected*100)):0)+'%';
   if(!ms.length){$('dCount').textContent='Add your first member below.'}
@@ -306,13 +320,14 @@ function render(){
     const sub=[m.email?esc(m.email):'',o&&rem?'Reminded '+fmtStamp(rem):''].filter(Boolean).join(' · ');
     return `
     <div class="row">
-      <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}${overdue(m)?'<span class="claim od">Overdue</span>':''}${sub?`<small>${sub}</small>`:''}</div></div>
+      <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}${custom(m)?`<span class="rate">${money(due(m))} rate</span>`:''}${overdue(m)?'<span class="claim od">Overdue</span>':''}${sub?`<small>${sub}</small>`:''}</div></div>
       <div class="acts">
         ${o?`<button class="btn small" data-rem="${i}">Remind</button><button class="btn ghost small" data-copy="${i}">Copy link</button>`:''}
         <button class="pill ${s}" data-status="${i}" aria-label="Change status for ${esc(m.name)}">${pillText(m)}</button>
         <button class="x" data-del="${i}" aria-label="Remove ${esc(m.name)}">×</button>
       </div>
     </div>`}).join('');
+  $('listHint').classList.toggle('hide',!ms.length);
   const lb=club.lastBackup;
   $('lastBackup').textContent=lb?'Last backup: '+new Date(lb).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'No backup yet.';
 }
@@ -326,8 +341,11 @@ let stIdx=null;
 function openStatus(i){
   stIdx=i;const m=club.members[i];
   $('stName').textContent=m.name;
-  $('stDue').textContent=`${col().name}: ${money(col().amount)}`;
+  $('stDue').textContent=`${col().name}: ${money(due(m))}`+(custom(m)?` (club amount is ${money(col().amount)})`:'');
   $('stPart').value=status(m)==='part'?S(m).part:'';$('stErr').textContent='';
+  $('stAmt').value=custom(m)?due(m):'';$('stAmt').placeholder=col().amount;
+  $('stAmtSave').textContent=custom(m)?'Save':'Set';
+  stAmtHint(m);
   openDlg('stDlg');
 }
 function closeStatus(){closeDlg('stDlg');stIdx=null}
@@ -339,12 +357,34 @@ function savePart(){
   const v=Math.round(Number($('stPart').value));
   if(!v||v<1){$('stErr').textContent='Type how much they paid.';return}
   const m=club.members[stIdx];
-  if(v>=col().amount)setStatus(m,'paid');else setStatus(m,'part',v);
+  if(v>=due(m))setStatus(m,'paid');else setStatus(m,'part',v);
   save();render();closeStatus();
 }
 $('stPartSave').onclick=savePart;
 $('stPart').onkeydown=e=>{if(e.key==='Enter')savePart()};
 $('stClose').onclick=closeStatus;
+function stAmtHint(m){
+  $('stAmtHint').innerHTML=custom(m)
+    ?`${esc(m.name.trim().split(/\s+/)[0])} pays ${money(due(m))} instead of ${money(col().amount)}. <button class="linkbtn" id="stAmtReset" style="font-size:13px">Use the club amount</button>`
+    :'For a family, sibling or student rate. Everyone else pays the club amount.';
+  const b=$('stAmtReset');if(b)b.onclick=()=>setAmt(m,0);
+}
+function setAmt(m,a){
+  const x=S(m),before=status(m),had=before==='paid'?due(m):before==='part'?x.part:0;
+  if(a>0&&a!==col().amount)x.amt=a;else delete x.amt;
+  // Keep what they've actually paid: it may now cover the new amount, or leave some owing
+  if(had>0)setStatus(m,had>=due(m)?'paid':'part',had);
+  save();render();closeStatus();
+  toast(custom(m)?`${m.name} now owes ${money(due(m))}`:`${m.name} back to ${money(col().amount)}`);
+}
+function saveAmt(){
+  if(stIdx==null)return;
+  const v=Math.round(Number($('stAmt').value));
+  if(!v||v<1){$('stErr').textContent='Type their amount, like 30.';return}
+  setAmt(club.members[stIdx],v);
+}
+$('stAmtSave').onclick=saveAmt;
+$('stAmt').onkeydown=e=>{if(e.key==='Enter')saveAmt()};
 
 // Reminders
 function dueWords(c=col()){if(!c.due)return '';if(c.due===today())return 'due today';return (pastDue(c)?'was due ':'due ')+fmtDate(c.due)}
@@ -415,7 +455,7 @@ let colMode=null;
 function openCol(mode){
   colMode=mode;const c=col(),isNew=mode==='new';
   $('colTitle').textContent=isNew?'New collection':mode==='round'?'Start a new round':'Edit collection';
-  $('colSub').textContent=isNew?'Collect for something else, like a tournament fee or jerseys. Same members, tracked separately.':mode==='round'?`Everyone will owe again for this collection. Your members stay.`:'';
+  $('colSub').textContent=isNew?'Collect for something else, like a tournament fee or jerseys. Same members, tracked separately.':mode==='round'?`Everyone will owe again for this collection. Your members and their own amounts stay.`:'';
   $('colName').value=isNew?'':c.name;$('colAmt').value=isNew?'':c.amount;$('colDue').value=isNew||mode==='round'?'':c.due;
   $('colErr').textContent='';
   $('colDel').classList.toggle('hide',mode!=='edit'||club.cols.length<2);
@@ -427,7 +467,7 @@ $('colSave').onclick=()=>{
   if(!amount||amount<1){$('colErr').textContent='Add the amount per member.';return}
   if(colMode==='new'){const id=newId();club.cols.push({id,name,amount,due});club.cur=id;toast(name+' added')}
   else{Object.assign(col(),{name,amount,due});
-    if(colMode==='round'){club.members.forEach(m=>{delete m.s[col().id]});toast('New round started')}}
+    if(colMode==='round'){const id=col().id;club.members.forEach(m=>{const a=m.s[id]&&m.s[id].amt;delete m.s[id];if(a>0)m.s[id]={amt:a}});toast('New round started')}}
   save();render();closeDlg('colDlg');
 };
 $('colDel').onclick=()=>{
@@ -503,9 +543,9 @@ $('backupBtn').onclick=()=>{
 function cell(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 $('csvBtn').onclick=()=>{
   const label={paid:'Paid',part:'Part paid',owes:'Owes',waived:'Waived'};
-  const rows=[['Collection','Due date','Name','Email','Status','Overdue','Dues','Paid so far','Still owes','Last reminded']];
+  const rows=[['Collection','Due date','Name','Email','Status','Overdue','Dues','Own amount','Paid so far','Still owes','Last reminded']];
   club.cols.forEach(c=>club.members.forEach(m=>{const rem=S(m,c).rem;
-    rows.push([c.name,c.due||'',m.name,m.email||'',label[status(m,c)],overdue(m,c)?'Yes':'',status(m,c)==='waived'?0:c.amount,got(m,c),left(m,c),rem?new Date(rem).toISOString().slice(0,10):''])}));
+    rows.push([c.name,c.due||'',m.name,m.email||'',label[status(m,c)],overdue(m,c)?'Yes':'',status(m,c)==='waived'?0:due(m,c),custom(m,c)?'Yes':'',got(m,c),left(m,c),rem?new Date(rem).toISOString().slice(0,10):''])}));
   download(`flatdues-${slug(club.name)}-${today()}.csv`,'﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
   toast('Spreadsheet downloaded');
 };
@@ -516,7 +556,7 @@ function validBackup(d){
   else if(!(Number(c.amount)>0))return null;
   c.members=c.members.filter(m=>m&&typeof m.name==='string'&&m.name.trim()).map(m=>Object.assign({},m,{name:m.name.trim(),email:typeof m.email==='string'?m.email:''}));
   const out=norm(c);
-  out.members.forEach(m=>Object.keys(m.s).forEach(k=>{const x=m.s[k]||{};m.s[k]={paid:!!x.paid,waived:!!x.waived,part:Number(x.part)>0?Math.round(Number(x.part)):0,rem:Number(x.rem)>0?Number(x.rem):undefined}}));
+  out.members.forEach(m=>Object.keys(m.s).forEach(k=>{const x=m.s[k]||{};m.s[k]={paid:!!x.paid,waived:!!x.waived,part:Number(x.part)>0?Math.round(Number(x.part)):0,rem:Number(x.rem)>0?Number(x.rem):undefined,amt:Number(x.amt)>0?Math.round(Number(x.amt)):undefined}}));
   return out;
 }
 function pickRestore(){$('restoreFile').value='';$('restoreFile').click()}

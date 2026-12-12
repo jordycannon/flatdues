@@ -10,6 +10,7 @@ FlatDues helps small clubs, teams and groups collect dues. Add your members, sen
 - ✅ One-tap reminders by text, email or group chat
 - ✅ Due dates with overdue alerts
 - ✅ Several collections per club (dues, tournament fees, jerseys)
+- ✅ Family, sibling or student rates: set a different amount for any member
 - 💸 Money goes straight to the organizer, never through FlatDues
 
 ## Free tools
