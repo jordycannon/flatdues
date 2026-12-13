@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who's paid · FlatDues</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+<style>
+.wrap{max-width:520px}
+.part{background:#FAEEDA;color:#854F0B}
+.od{background:#FCEBEB;color:var(--red);margin-left:6px}
+.pill{cursor:default}
+.ro{display:inline-block;font-size:12px;font-weight:600;color:var(--mut);background:#fff;border:1px solid var(--line);padding:3px 10px;border-radius:99px}
+.parts{font-size:14px;color:var(--mut);margin-top:8px}
+.row .who div{font-weight:500}
+@media(max-width:560px){.row{flex-wrap:nowrap}.who{flex:1 1 auto}.acts{flex:none;padding-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><span class="logo"><span>✓</span>FlatDues</span><span class="ro">View only</span></nav>
+
+<div id="bad" class="card hide"><h2>This link doesn't work</h2><p class="mut">Ask your club organizer to share a new "who's paid" link.</p></div>
+
+<div id="good" class="hide">
+  <p class="mut" id="sClub"></p>
+  <h1 id="sTitle"></h1>
+  <p class="mut" id="sDue" style="font-weight:600"></p>
+  <div class="card" style="margin-top:14px">
+    <div class="big" id="sBig"></div>
+    <div class="bar"><i id="sBar"></i></div>
+    <p class="mut" id="sCount"></p>
+    <p class="parts hide" id="sParts"></p>
+  </div>
+  <div class="card" id="owesCard">
+    <h2 id="owesH"></h2>
+    <div id="owesList"></div>
+  </div>
+  <div class="card" id="setCard">
+    <h2 id="setH"></h2>
+    <div id="setList"></div>
+  </div>
+  <p class="foot" id="sStamp"></p>
+  <p class="foot" style="margin-top:6px;margin-bottom:16px">Owe something? Use the pay link your organizer sent you.</p>
+  <div class="card promo">
+    <p class="mut" style="font-size:13px;margin-bottom:6px">💚 Tracked with FlatDues</p>
+    <h2>Run a club or team too?</h2>
+    <p class="mut" style="margin-bottom:12px">Send everyone their own pay link and see who's paid at a glance. No more chasing people over text.</p>
+    <a class="btn ghost full" href="index.html?ref=status">Try FlatDues →</a>
+  </div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function money(n){return '$'+Math.round(Number(n)||0).toLocaleString()}
+function initials(n){return n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+function ymd(d){const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
+function fmtDate(s){const d=new Date(s+'T12:00:00'),o={month:'short',day:'numeric'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';return d.toLocaleDateString(undefined,o)}
+const okDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+let d=null;
+try{d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){}
+if(!d||typeof d.c!=='string'||!Array.isArray(d.m)){$('bad').classList.remove('hide')}else{
+  const today=ymd(new Date());
+  const ms=d.m.filter(r=>Array.isArray(r)&&typeof r[0]==='string').map(r=>({n:r[0],s:[0,1,2].includes(r[1])?r[1]:0,o:!!r[2],l:Number(r[3])||0}));
+  const amts=typeof d.g==='number';
+  document.title=`${d.r||'Dues'} · who's paid · ${d.c}`;
+  $('sClub').textContent=d.c;
+  $('sTitle').textContent=`${d.r||'Dues'}: who's paid`;
+  const parts=Array.isArray(d.p)?d.p.filter(okDate):[];
+  if(parts.length>1){
+    const nx=parts.findIndex(x=>x>=today);
+    $('sDue').textContent=`Paid in ${parts.length} parts · `+(nx<0?'last part was due '+fmtDate(parts[parts.length-1]):`part ${nx+1} ${parts[nx]===today?'due today':'due '+fmtDate(parts[nx])}`);
+    $('sParts').textContent=parts.map((x,k)=>`Part ${k+1}: ${fmtDate(x)}`).join(' · ');$('sParts').classList.remove('hide');
+  }else if(okDate(d.u)){$('sDue').textContent=d.u===today?'Due today':(today>d.u?'Was due ':'Due ')+fmtDate(d.u)}
+  const set=ms.filter(m=>m.s===1),open=ms.filter(m=>m.s!==1);
+  if(amts&&d.x>0){$('sBig').textContent=money(d.g)+' of '+money(d.x);$('sBar').style.width=Math.min(100,Math.round(d.g/d.x*100))+'%'}
+  else{$('sBig').textContent=`${set.length} of ${ms.length} all set`;$('sBar').style.width=(ms.length?Math.round(set.length/ms.length*100):0)+'%'}
+  const late=open.filter(m=>m.o).length;
+  $('sCount').textContent=[`${set.length} all set`,`${open.length} still to pay`].concat(late?[`${late} overdue`]:[]).join(' · ');
+  const row=(m)=>{
+    const pill=m.s===1?'<span class="pill paid">All set</span>':m.s===2?`<span class="pill part">${amts&&m.l?'Part paid · owes '+money(m.l):'Part paid'}</span>`:`<span class="pill owes">${amts&&m.l?'Owes '+money(m.l):'Owes'}</span>`;
+    return `<div class="row"><div class="who"><b>${esc(initials(m.n))}</b><div>${esc(m.n)}${m.o?'<span class="claim od">Overdue</span>':''}</div></div><div class="acts">${pill}</div></div>`;
+  };
+  const byName=(a,b)=>a.n.localeCompare(b.n);
+  open.sort((a,b)=>(b.o-a.o)||byName(a,b));set.sort(byName);
+  $('owesH').textContent=`Still to pay (${open.length})`;$('owesList').innerHTML=open.map(row).join('');
+  $('owesCard').classList.toggle('hide',!open.length);
+  $('setH').textContent=open.length?`All set (${set.length})`:`Everyone's all set 🎉 (${set.length})`;$('setList').innerHTML=set.map(row).join('');
+  $('setCard').classList.toggle('hide',!set.length);
+  if(Number(d.t)>0)$('sStamp').textContent='Updated '+new Date(d.t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'. Ask your organizer for a fresh link to see newer updates.';
+  $('good').classList.remove('hide');
+}
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

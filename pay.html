@@ -53,7 +53,9 @@ if(!d||!d.c||!d.a||!d.p){$('bad').classList.remove('hide')}else{
   if(/^\d{4}-\d{2}-\d{2}$/.test(d.u||'')){const dt=new Date(d.u+'T12:00:00'),z=n=>String(n).padStart(2,'0'),n=new Date(),t=`${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}`;
     const f=dt.toLocaleDateString(undefined,{month:'long',day:'numeric'});
     $('pRound').textContent=d.r+' · '+(d.u===t?'due today':(t>d.u?'was due ':'due ')+f);}
+  if(typeof d.i==='string'&&d.i)$('pRound').textContent=d.r+' · '+d.i+$('pRound').textContent.slice(d.r.length);
   $('pAmt').textContent='$'+amt;
+  if(Number(d.t)>amt){const p=document.createElement('p');p.className='mut';p.style.fontSize='14px';p.textContent=`$${Math.round(d.t-amt)} left for later parts after this one.`;$('pAmt').after(p)}
   const L=[];
   if(d.p.venmo)L.push(`<a class="btn full" href="https://venmo.com/${encodeURIComponent(d.p.venmo)}?txn=pay&amount=${amt}&note=${note}">Pay $${amt} with Venmo</a>`);
   if(d.p.paypal)L.push(`<a class="btn full" href="https://paypal.me/${encodeURIComponent(d.p.paypal)}/${amt}">Pay $${amt} with PayPal</a>`);
