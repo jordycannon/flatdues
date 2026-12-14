@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Collect Dues for a Poker Night: Splitting Food and Gear Fairly | FlatDues</title>
+<meta name="description" content="How to collect money for a regular home poker game: keep buy-ins separate from shared costs, a worked example for chips, cards and food, rotating hosts, guests, and a message you can copy.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/dues-for-poker-night.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=seo-poker-night">Open app →</a></nav>
+<h1>How to Collect Dues for a Poker Night</h1>
+<p class="sub">For whoever organizes the regular home game: what the shared money should cover, a worked example, rotating hosts, guests, and how to collect without it getting awkward at the table.</p>
+<article class="guide">
+<p>A regular poker night has two kinds of money, and most of the arguments come from mixing them up. There's the <b>buy-in money</b>, which stays on the table and goes back to the players. And there's the <b>shared costs</b>: the chips, the cards, the pizza. This guide is only about the second kind, because that's the part the organizer ends up paying out of pocket and then chasing for weeks.</p>
+
+<h2>1. Keep the pot and the shared costs completely separate</h2>
+<ul>
+<li><b>Never take shared costs out of the pot.</b> Taking a cut of each pot (a "rake") is how casinos make money. In many places, a home game is only allowed when nobody except the winning players makes money from it, so a host taking a cut can cross a legal line even when it's "just for pizza." Laws differ a lot by state and country, so check yours.</li>
+<li><b>Split actual receipts, not a fee to sit down.</b> "The pizza was $60, that's $10 each" is very different from "it costs $10 to play." Sharing what you really spent, openly, keeps things simple and fair.</li>
+<li><b>Check your payment app's rules for buy-ins.</b> Some payment apps limit or ban payments for gambling in their terms. Paying a friend back for food and supplies is ordinary use; sending buy-ins through the app may not be. Many home games keep buy-ins in cash for this reason.</li>
+</ul>
+
+<h2>2. Decide what the shared money covers</h2>
+<p><b>One-time gear</b> (bought once, used for years):</p>
+<ul>
+<li>A proper chip set, so you're not playing with mismatched chips from three different boxes</li>
+<li>Two plastic card decks in different colors, so one can be shuffled while the other is dealt</li>
+<li>A table topper or felt, dealer button, and a cheap timer if you play a tournament format</li>
+</ul>
+<p><b>Every-night costs:</b> food and drinks. This is the part that adds up, and the part people most often forget to pay back.</p>
+<p><b>Keep out of dues:</b> buy-ins, side bets, and any season "prize pool" funded by the players. That's game money, not group costs.</p>
+
+<h2>3. Example: an 8-person game that meets once a month</h2>
+<p>These are example numbers only. Use your group's real costs.</p>
+<div class="box"><ul style="margin:0"><li>Chip set (one time): $90</li><li>Two plastic card decks (one time): $30</li><li>Folding table topper (one time): $70</li><li>Food and drinks: about $60 a night × 12 nights = $720</li></ul><p style="margin:10px 0 0"><b>Total: $910</b> for the first year, 8 regulars</p></div>
+
+<h2>4. Work out what each person pays</h2>
+<h3>Option A: yearly dues for everything</h3>
+<div class="box">$910 + 10% buffer = $1,001.00<br>$1,001.00 ÷ 8 regulars = $125.13<br><b>Round to $126 per person for the year</b><br>or about <b>$11 a month</b></div>
+<p>This works well for a steady group where the same people show up almost every time. The organizer buys food each night from the shared money, and nobody has to settle up at the table.</p>
+<h3>Option B: split gear once, split food each night</h3>
+<p>Better for groups where attendance moves around, because people only pay for nights they actually came:</p>
+<div class="box">Gear: $190 ÷ 8 regulars = $23.75 → <b>$24 each, one time</b><br><br>Food on a night with 6 players: $60 ÷ 6 = <b>$10 each</b></div>
+<p>The 10% buffer in Option A covers a night with extra snacks or a deck that needs replacing. Try your own numbers in the <a href="./dues-calculator.html">free club dues calculator</a>.</p>
+
+<h3>Rotating hosts</h3>
+<p>If the game moves between houses, a common rule is that <b>the host provides the space and doesn't chip in for food that night</b>. Hosting means cleaning up and giving up a living room for the evening, so this usually feels fair. Decide it once and write it down.</p>
+<h3>Guests and fill-in players</h3>
+<p>Someone who plays one night pays that night's food share and nothing toward the gear. If a guest becomes a regular, they pay the gear share when they join, or the group decides the gear is already paid off and waives it.</p>
+<h3>Replacing gear later</h3>
+<p>Once the chips and topper are paid for, your yearly dues in later years can drop to just food plus a small amount for new decks. Tell the group when that happens. People notice and appreciate it.</p>
+
+<h2>5. How to collect it</h2>
+<ol>
+<li><b>Agree on the system once.</b> Option A or B, the amount, and the due date, in one message to the group chat.</li>
+<li><b>Send a pay link with the amount filled in.</b> A link gets paid much faster than "send me $24 sometime." Make one with the <a href="./payment-link-generator.html">free payment link generator</a>.</li>
+<li><b>Collect before the first hand.</b> Ask people to settle the food share when they arrive, not after the last hand, when half the table has gone home and someone just lost their buy-in.</li>
+<li><b>Keep one list of who has paid.</b> The <a href="./dues-tracker-template.html">free dues tracker template</a> works, or FlatDues tracks it for you.</li>
+<li><b>Share a short money summary once or twice a year.</b> Even friends like to see where the money went. The <a href="./treasurer-report-generator.html">treasurer report generator</a> makes one in about a minute.</li>
+</ol>
+
+<h2>6. A message you can copy</h2>
+<div class="box"><pre>Hey all! To keep poker night simple this year: $24 each, one time, for the new chip set, cards and table topper, and then we split food each night (usually about $10). Gear money is due by the 15th, link below. Buy-ins stay separate like always. Thanks!</pre></div>
+<p>Need a firmer second reminder? The <a href="./dues-reminder.html">dues reminder generator</a> writes friendly, short, firm and last-call versions.</p>
+
+<h2>7. Handling people who haven't paid</h2>
+<ul>
+<li><b>Don't settle it from the pot.</b> "Just take it out of my winnings" mixes game money with shared costs, which is the exact problem from step 1. Keep them apart, even when it's tempting.</li>
+<li><b>Remind privately, not at the table.</b> Calling someone out in front of the group mid-game ruins the night. A private message the next day works better.</li>
+<li><b>Use a simple standing rule.</b> For example: settle the food share when you arrive, and anyone more than one night behind pays up before the next game. A rule everyone agreed to in advance means nobody has to be the bad guy.</li>
+<li><b>Write down who owes what.</b> With 8 people over 12 nights, nobody remembers who missed which pizza. A list ends the "I'm pretty sure I paid" conversations.</li>
+</ul>
+<p>More on the general method: <a href="./how-to-collect-club-dues.html">How to collect club dues without chasing anyone</a> and <a href="./how-much-should-club-dues-be.html">How much should club dues be?</a></p>
+</article>
+<div class="cta" style="margin-bottom:10px">
+  <h3>Free tools for poker night organizers</h3>
+  <a class="btn" href="./dues-calculator.html">Dues calculator</a>
+  <a class="btn alt" href="./payment-link-generator.html">Payment links</a>
+  <a class="btn alt" href="./dues-reminder.html">Reminder generator</a>
+  <a class="btn alt" href="./treasurer-report-generator.html">Treasurer report</a>
+</div>
+<div class="cta">
+  <h3>Collect shared costs without chasing anyone 💸</h3>
+  <p>FlatDues gives every player their own pay link (Venmo, PayPal, Cash App or Zelle), lets you set a different amount for anyone, supports paying in parts, and shows you who's paid at a glance.</p>
+  <a class="btn" href="./app.html?ref=seo-poker-night">Try FlatDues for your game</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./dues-calculator.html">Club dues calculator<span>Work out what each member should pay</span></a><a href="./dues-reminder.html">Dues reminder generator<span>Ready-to-send reminder texts</span></a><a href="./payment-link-generator.html">Payment link generator<span>Make Venmo, PayPal and Cash App pay links</span></a><a href="./how-to-collect-club-dues.html">How to collect club dues<span>A simple system that works</span></a><a href="./how-much-should-club-dues-be.html">How much should club dues be?<span>A fair formula with examples</span></a><a href="./collect-team-fees-with-venmo.html">Collect team fees with Venmo<span>Venmo, PayPal and Cash App tips</span></a><a href="./dues-tracker-template.html">Free dues tracker template<span>Spreadsheet for Google Sheets or Excel</span></a><a href="./club-dues-guides.html">Dues guides by club type<span>Soccer, PTA, book club and more</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
