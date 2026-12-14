@@ -199,6 +199,7 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
 <dialog id="rmDlg">
   <h2 id="rmName"></h2>
   <p class="mut" id="rmSub" style="margin-bottom:10px"></p>
+  <div class="hide" id="rmAllWrap"><div class="checks" style="margin:0 0 10px"><label><input type="checkbox" id="rmAll"> <span id="rmAllTxt"></span></label></div></div>
   <textarea id="rmText" aria-label="Reminder message"></textarea>
   <div class="opts">
     <button class="btn hide" id="rmShare">Send (text, WhatsApp…)</button>
@@ -368,6 +369,22 @@ function payLink(m){
   return new URL('pay.html#'+b,location.href).href;
 }
 
+// One link for everything a member owes, across all collections
+function askNow(m,c){const np=nowPart(m,c);return np?np.amt:left(m,c)}
+function owedCols(m){return club.cols.filter(c=>isOpen(m,c)&&askNow(m,c)>0)}
+// Current collection first, then the rest in club order
+function allCols(m){const cs=owedCols(m),k=col().id;return [...cs.filter(c=>c.id===k),...cs.filter(c=>c.id!==k)]}
+function allTotal(m){return allCols(m).reduce((a,c)=>a+askNow(m,c),0)}
+function combineOn(){return club.combine!==false}
+function useAll(m){return combineOn()&&owedCols(m).length>1}
+function itemFor(m,c){const np=nowPart(m,c),it={r:c.name,a:askNow(m,c)};if(np){it.u=np.date;it.i=np.label}else if(c.due)it.u=c.due;return it}
+function allLink(m){
+  const x=allCols(m).map(c=>itemFor(m,c)),d={c:club.name,r:'Everything you owe',a:x.reduce((a,i)=>a+i.a,0),m:m.name,e:club.email,p:club.pay,x};
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+  return new URL('pay.html#'+b,location.href).href;
+}
+function linkFor(m){return useAll(m)?allLink(m):payLink(m)}
+
 function pillText(m){
   const s=status(m);
   if(s==='paid')return 'Paid';
@@ -403,7 +420,9 @@ function render(){
   [...sel].forEach(i=>{if(i>=ms.length)sel.delete(i)});
   $('list').innerHTML=ms.map((m,i)=>{const s=status(m),o=s==='owes'||s==='part',rem=S(m).rem,np=nowPart(m);
     const partBit=np?`${np.label}: ${money(np.amt)} ${dateWords(np.date)}`:'';
-    const sub=[partBit,m.email?esc(m.email):'',o&&rem?'Reminded '+fmtStamp(rem):''].filter(Boolean).join(' · ');
+    const oth=o?owedCols(m).filter(c=>c.id!==col().id):[];
+    const othBit=oth.length?`Also owes ${money(oth.reduce((a,c)=>a+askNow(m,c),0))} for ${oth.length===1?esc(oth[0].name):oth.length+' other collections'}`:'';
+    const sub=[partBit,othBit,m.email?esc(m.email):'',o&&rem?'Reminded '+fmtStamp(rem):''].filter(Boolean).join(' · ');
     const acts=selMode
       ?`<span class="pill ${s}">${pillText(m)}</span><input type="checkbox" class="tick" data-sel="${i}" ${sel.has(i)?'checked':''} aria-label="Select ${esc(m.name)}">`
       :`${o?`<button class="btn small" data-rem="${i}">Remind</button><button class="btn ghost small" data-copy="${i}">Copy link</button>`:''}
@@ -483,7 +502,13 @@ $('stAmt').onkeydown=e=>{if(e.key==='Enter')saveAmt()};
 
 // Reminders
 function dueWords(c=col()){if(!c.due)return '';if(c.due===today())return 'due today';return (pastDue(c)?'was due ':'due ')+fmtDate(c.due)}
+function itemWords(m,c){const np=nowPart(m,c),w=np?`${np.label.toLowerCase()}, ${dateWords(np.date)}`:dueWords(c);return `• ${c.name}: ${money(askNow(m,c))}${w?` (${w})`:''}`}
+function allMsg(m){
+  const first=m.name.trim().split(/\s+/)[0];
+  return `Hi ${first},\n\nHere's everything you owe for ${club.name}:\n\n${allCols(m).map(c=>itemWords(m,c)).join('\n')}\n\nTotal: ${money(allTotal(m))}\n\nYou can pay it all at once here:\n${allLink(m)}\n\nThanks!`;
+}
 function reminderMsg(m){
+  if(useAll(m))return allMsg(m);
   const c=col(),first=m.name.trim().split(/\s+/)[0],dw=dueWords(c),tail=dw?(pastDue(c)?`, which ${dw}`:`, ${dw}`):'',np=nowPart(m);
   if(np){
     const pw=dateWords(np.date),ptail=today()>np.date?`, which ${pw}`:`, ${pw}`;
@@ -504,22 +529,31 @@ function groupMsg(){
     open.map(m=>{const np=nowPart(m);return `• ${m.name}: ${np?`${money(np.amt)} now (${np.label.toLowerCase()})`:money(left(m))}\n${payLink(m)}`}).join('\n\n')+`\n\nAlready paid? Let me know and I'll mark you off. Thanks!`;
 }
 function smsHref(text){return 'sms:?&body='+encodeURIComponent(text)}
-function mailHref(m,text){return `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Reminder: '+col().name+' for '+club.name)}&body=${encodeURIComponent(text)}`}
+function mailHref(m,text){return `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(useAll(m)?'Reminder: what you owe for '+club.name:'Reminder: '+col().name+' for '+club.name)}&body=${encodeURIComponent(text)}`}
 function copyText(text,done){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(done),()=>prompt('Copy this:',text))}
-function markReminded(m){S(m).rem=Date.now();save();render()}
+function markReminded(m){const t=Date.now();(useAll(m)?allCols(m):[col()]).forEach(c=>{S(m,c).rem=t});save();render()}
 
 let rmIdx=null;
 function openRemind(i){
   rmIdx=i;const m=club.members[i];
   $('rmName').textContent='Remind '+m.name;
-  const np=nowPart(m);
-  $('rmSub').textContent=`Owes ${money(left(m))} for ${col().name}`+(np?` (${np.label.toLowerCase()}: ${money(np.amt)})`:'')+(overdue(m)?' · overdue':'')+'. Edit the message if you like.';
-  $('rmText').value=reminderMsg(m);
+  const n=owedCols(m).length;
+  $('rmAllWrap').classList.toggle('hide',n<2);
+  $('rmAllTxt').textContent=`Include everything ${m.name.trim().split(/\s+/)[0]} owes (${n} collections, ${money(allTotal(m))} total)`;
+  $('rmAll').checked=combineOn();
+  rmFill(m);
   $('rmShare').classList.toggle('hide',!navigator.share);
   $('rmMail').classList.toggle('hide',!m.email);
   openDlg('rmDlg');
 }
+function rmFill(m){
+  const np=nowPart(m);
+  $('rmSub').textContent=(useAll(m)?`Owes ${money(allTotal(m))} across ${owedCols(m).length} collections`
+    :`Owes ${money(left(m))} for ${col().name}`+(np?` (${np.label.toLowerCase()}: ${money(np.amt)})`:''))+(overdue(m)?' · overdue':'')+'. Edit the message if you like.';
+  $('rmText').value=reminderMsg(m);
+}
 function rmM(){return rmIdx==null?null:club.members[rmIdx]}
+$('rmAll').onchange=()=>{const m=rmM();if(!m)return;club.combine=$('rmAll').checked;save();rmFill(m)};
 $('rmShare').onclick=()=>{const m=rmM();if(!m)return;navigator.share({text:$('rmText').value}).then(()=>{markReminded(m);closeDlg('rmDlg')},()=>{})};
 $('rmSms').onclick=()=>{const m=rmM();if(!m)return;$('rmSms').href=smsHref($('rmText').value);markReminded(m)};
 $('rmMail').onclick=()=>{const m=rmM();if(!m)return;$('rmMail').href=mailHref(m,$('rmText').value);markReminded(m)};
@@ -531,7 +565,7 @@ function openRemindAll(){
   $('raTitle').textContent=`Remind ${open.length} ${open.length===1?'person':'people'} who owe${open.length===1?'s':''}`;
   $('raList').innerHTML=open.map(({m,i})=>`
     <div class="row">
-      <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}<small>${money(left(m))}${overdue(m)?' · overdue':''}</small></div></div>
+      <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}<small>${useAll(m)?`${money(allTotal(m))} in ${owedCols(m).length} collections`:money(left(m))}${overdue(m)?' · overdue':''}</small></div></div>
       <div class="acts">
         <span class="sent hide" id="ra${i}">✓ Sent</span>
         <a class="btn small" data-ras="${i}" href="#">${navigator.share?'Send':'Text'}</a>
@@ -640,7 +674,7 @@ $('list').onclick=e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.status!=null)openStatus(+t.dataset.status);
   if(t.dataset.del!=null){const m=club.members[t.dataset.del];if(confirm('Remove '+m.name+'?')){club.members.splice(t.dataset.del,1);save();render();}}
-  if(t.dataset.copy!=null)copyText(payLink(club.members[t.dataset.copy]),'Pay link copied');
+  if(t.dataset.copy!=null){const m=club.members[t.dataset.copy];copyText(linkFor(m),useAll(m)?'Link for everything they owe copied':'Pay link copied')};
   if(t.dataset.rem!=null)openRemind(+t.dataset.rem);
 };
 

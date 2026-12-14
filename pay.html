@@ -6,7 +6,7 @@
 <title>Pay your dues · FlatDues</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>.wrap{max-width:460px}.method{display:flex;justify-content:space-between;align-items:center;margin-top:10px}</style>
+<style>.wrap{max-width:460px}.items{margin:12px 0 4px}.items .row{padding:10px 0;font-size:15px}.items small{display:block;color:var(--mut);font-size:13px}.method{display:flex;justify-content:space-between;align-items:center;margin-top:10px}</style>
 <link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
@@ -45,8 +45,13 @@ const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 let d=null;
 try{d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){}
+function today(){const n=new Date(),z=x=>String(x).padStart(2,'0');return `${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}`}
+function dueWords(u){if(!/^\d{4}-\d{2}-\d{2}$/.test(u||''))return '';const t=today(),f=new Date(u+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric'});return u===t?'due today':(t>u?'was due ':'due ')+f}
+// Several collections in one link: d.x = [{r:name,a:amount,u:date,i:part label}]
+const items=d&&Array.isArray(d.x)?d.x.filter(i=>i&&typeof i.r==='string'&&Number(i.a)>0):[];
+if(d&&items.length>1)d.a=items.reduce((a,i)=>a+Math.round(i.a),0);
 if(!d||!d.c||!d.a||!d.p){$('bad').classList.remove('hide')}else{
-  const amt=Math.round(d.a),note=encodeURIComponent(`${d.r} - ${d.m}`);
+  const amt=Math.round(d.a),note=encodeURIComponent(`${items.length>1?items.map(i=>i.r).join(' + '):d.r} - ${d.m}`);
   $('pClub').textContent=d.c;
   $('pHi').textContent=`Hi ${d.m.split(' ')[0]}, your dues are ready`;
   $('pRound').textContent=d.r;
@@ -55,6 +60,13 @@ if(!d||!d.c||!d.a||!d.p){$('bad').classList.remove('hide')}else{
     $('pRound').textContent=d.r+' · '+(d.u===t?'due today':(t>d.u?'was due ':'due ')+f);}
   if(typeof d.i==='string'&&d.i)$('pRound').textContent=d.r+' · '+d.i+$('pRound').textContent.slice(d.r.length);
   $('pAmt').textContent='$'+amt;
+  if(items.length>1){
+    $('pRound').textContent=`Everything you owe · ${items.length} items`;
+    const box=document.createElement('div');box.className='items';
+    box.innerHTML=items.map(i=>{const w=[typeof i.i==='string'?i.i:'',dueWords(i.u)].filter(Boolean).join(' · ');
+      return `<div class="row"><div>${esc(i.r)}${w?`<small>${esc(w)}</small>`:''}</div><b>$${Math.round(i.a)}</b></div>`}).join('');
+    $('pAmt').after(box);
+  }
   if(Number(d.t)>amt){const p=document.createElement('p');p.className='mut';p.style.fontSize='14px';p.textContent=`$${Math.round(d.t-amt)} left for later parts after this one.`;$('pAmt').after(p)}
   const L=[];
   if(d.p.venmo)L.push(`<a class="btn full" href="https://venmo.com/${encodeURIComponent(d.p.venmo)}?txn=pay&amount=${amt}&note=${note}">Pay $${amt} with Venmo</a>`);
@@ -63,7 +75,7 @@ if(!d||!d.c||!d.a||!d.p){$('bad').classList.remove('hide')}else{
   if(d.p.zelle)L.push(`<div class="method card" style="margin:10px 0 0;padding:14px 16px"><div><b>Zelle</b><br><span class="mut">${esc(d.p.zelle)}</span></div><button class="btn ghost small" id="zCopy">Copy</button></div>`);
   $('pLinks').innerHTML=L.join('');
   if(d.p.zelle)$('zCopy').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(d.p.zelle):Promise.reject()).then(()=>{const t=$('toast');t.textContent='Copied';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500)},()=>prompt('Copy:',d.p.zelle))};
-  if(d.e){$('pDone').href=`mailto:${encodeURIComponent(d.e)}?subject=${encodeURIComponent('Paid: '+d.r+' - '+d.m)}&body=${encodeURIComponent(`Hi! I just paid my ${d.r} ($${amt}) for ${d.c}.\n\n- ${d.m}`)}`}
+  if(d.e){$('pDone').href=`mailto:${encodeURIComponent(d.e)}?subject=${encodeURIComponent((items.length>1?'Paid: everything for '+d.c:'Paid: '+d.r)+' - '+d.m)}&body=${encodeURIComponent(items.length>1?`Hi! I just paid $${amt} for ${d.c}:\n\n${items.map(i=>`• ${i.r}: $${Math.round(i.a)}`).join('\n')}\n\n- ${d.m}`:`Hi! I just paid my ${d.r} ($${amt}) for ${d.c}.\n\n- ${d.m}`)}`}
   else{$('pDone').parentElement.classList.add('hide')}
   $('good').classList.remove('hide');
 }
