@@ -47,6 +47,14 @@ input[type=date]{min-height:48px}
 .checks input{width:20px;height:20px;accent-color:var(--g6)}
 select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
 .instrow{display:flex;align-items:center;gap:10px;margin-top:8px}.instrow span{flex:none;width:64px;font-size:14px;font-weight:600;color:var(--g8)}.instrow input{flex:1}
+.money3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+.money3 div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.money3 span{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.money3 b{display:block;font-size:20px;color:var(--g9);letter-spacing:-.01em}
+.money3 .lft{background:var(--g1)}.money3 .neg b{color:var(--red)}
+.sprow{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-top:8px}
+.spamt{font-weight:700;color:var(--g9);white-space:nowrap}
+#spList .row{flex-wrap:nowrap}#spList .who{flex:1 1 auto}#spList .acts{flex:none;padding-left:0;display:flex;align-items:center;gap:6px}
 .newtag{font-size:11px;font-weight:700;color:#fff;background:var(--g4);padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
 </style>
 </head>
@@ -135,6 +143,28 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
         <button class="btn ghost" id="pasteCancel">Cancel</button>
       </div>
     </div>
+  </div>
+
+  <div class="card" id="moneyCard">
+    <h2>Club money <span class="newtag">NEW</span></h2>
+    <p class="mut">Write down what the club pays for, like a ref fee, field rental or snacks. FlatDues shows what came in, what went out and what's left.</p>
+    <div class="money3">
+      <div><span>Money in</span><b id="mnIn"></b></div>
+      <div><span>Spent</span><b id="mnOut"></b></div>
+      <div class="lft" id="mnLeftBox"><span>Money left</span><b id="mnLeft"></b></div>
+    </div>
+    <p class="hint" id="mnNote" style="margin-top:4px"></p>
+    <div id="spList" style="margin-top:8px"></div>
+    <label for="spWhat">Add something the club paid for</label>
+    <div class="sprow">
+      <input id="spWhat" placeholder="Referee fee" maxlength="60">
+      <input id="spAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="$ 40" aria-label="Amount spent ($)">
+    </div>
+    <div class="addrow" style="margin-top:8px">
+      <input id="spDate" type="date" aria-label="Date spent">
+      <button class="btn" id="spAdd">Add</button>
+    </div>
+    <p class="err" id="spErr"></p>
   </div>
 
   <div class="card" id="shareCard">
@@ -279,6 +309,9 @@ function norm(c){
     const inst=Array.isArray(x.inst)?x.inst.map(validDate).filter(Boolean).sort().slice(0,4):[];
     if(inst.length>1){x.inst=inst;x.due=inst[inst.length-1]}else delete x.inst});
   c.members.forEach(m=>{if(!m.s||typeof m.s!=='object')m.s={}});
+  // Club money: what the club spent, plus money collected in past rounds
+  c.spent=(Array.isArray(c.spent)?c.spent:[]).filter(x=>x&&Number(x.amt)>0).map(x=>({id:typeof x.id==='string'?x.id:newId(),what:String(x.what||'Spending').slice(0,60),amt:Math.round(Number(x.amt)),date:validDate(x.date)||today()}));
+  c.carry=Math.max(0,Math.round(Number(c.carry))||0);
   if(!c.cols.some(x=>x.id===c.cur))c.cur=c.cols[0].id;
   return c;
 }
@@ -437,6 +470,7 @@ function render(){
   $('selBar').classList.toggle('hide',!selMode);
   $('selCount').textContent=sel.size?`${sel.size} selected`:'Tap people to select them';
   $('shareCard').classList.toggle('hide',!ms.length);
+  renderMoney();
   updateShare();
   const lb=club.lastBackup;
   $('lastBackup').textContent=lb?'Last backup: '+new Date(lb).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'No backup yet.';
@@ -630,7 +664,7 @@ $('colSave').onclick=()=>{
   }
   const fields={name,amount,due};
   if(colMode==='new'){const id=newId(),c={id,...fields};if(inst)c.inst=inst;club.cols.push(c);club.cur=id;toast(name+' added')}
-  else{const c=col();Object.assign(c,fields);if(inst)c.inst=inst;else delete c.inst;
+  else{const c=col();if(colMode==='round')club.carry=(club.carry||0)+club.members.reduce((a,m)=>a+got(m,c),0);Object.assign(c,fields);if(inst)c.inst=inst;else delete c.inst;
     if(colMode==='round'){const id=col().id;club.members.forEach(m=>{const a=m.s[id]&&m.s[id].amt;delete m.s[id];if(a>0)m.s[id]={amt:a}});toast('New round started')}}
   save();render();closeDlg('colDlg');
 };
@@ -755,6 +789,37 @@ $('pasteAdd').onclick=()=>{
   toast(bits.join(', '));
 };
 
+// Club money: money in (all collections + past rounds), spent, and what's left
+function moneyIn(){return (club.carry||0)+club.cols.reduce((a,c)=>a+club.members.reduce((b,m)=>b+got(m,c),0),0)}
+function moneyOut(){return club.spent.reduce((a,x)=>a+x.amt,0)}
+function renderMoney(){
+  const i=moneyIn(),o=moneyOut(),l=i-o;
+  $('mnIn').textContent=money(i);$('mnOut').textContent=money(o);
+  $('mnLeft').textContent=(l<0?'-':'')+money(Math.abs(l));
+  $('mnLeftBox').classList.toggle('neg',l<0);
+  $('mnNote').textContent=l<0?`You've spent ${money(-l)} more than came in.`:'Money in counts everything marked paid'+(club.cols.length>1?' across all your collections':'')+(club.carry?', plus past rounds.':'.');
+  const xs=[...club.spent].sort((a,b)=>b.date.localeCompare(a.date));
+  $('spList').innerHTML=xs.map(x=>`<div class="row"><div class="who"><b>$</b><div>${esc(x.what)}<small>${fmtDate(x.date)}</small></div></div><div class="acts"><span class="spamt">${money(x.amt)}</span><button class="x" data-spdel="${esc(x.id)}" aria-label="Remove ${esc(x.what)}">×</button></div></div>`).join('');
+  if(!$('spDate').value)$('spDate').value=today();
+}
+function addSpend(){
+  const what=$('spWhat').value.trim(),amt=Math.round(Number($('spAmt').value)),date=validDate($('spDate').value)||today();
+  if(!what){$('spErr').textContent='Say what the money was for.';$('spWhat').focus();return}
+  if(!amt||amt<1){$('spErr').textContent='Add how much was spent, like 40.';$('spAmt').focus();return}
+  $('spErr').textContent='';
+  club.spent.push({id:newId(),what,amt,date});
+  $('spWhat').value='';$('spAmt').value='';$('spDate').value=today();
+  save();render();toast(`${what}: ${money(amt)} added`);
+}
+$('spAdd').onclick=addSpend;
+['spWhat','spAmt'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter')addSpend()});
+$('spList').onclick=e=>{
+  const t=e.target.closest('[data-spdel]');if(!t)return;
+  const x=club.spent.find(s=>s.id===t.dataset.spdel);if(!x)return;
+  if(!confirm(`Remove "${x.what}" (${money(x.amt)})?`))return;
+  club.spent=club.spent.filter(s=>s!==x);save();render();toast('Removed');
+};
+
 // Share who's paid: a view-only snapshot packed into the link itself (no server)
 function shortName(n){const w=n.trim().split(/\s+/);return w.length>1?w[0]+' '+w[w.length-1][0].toUpperCase()+'.':w[0]}
 function shareLink(){
@@ -796,6 +861,11 @@ $('csvBtn').onclick=()=>{
   const rows=[['Collection','Due date','Name','Email','Status','Overdue','Dues','Own amount','Paid so far','Still owes','Next part','Next part amount','Next part due','Last reminded']];
   club.cols.forEach(c=>club.members.forEach(m=>{const rem=S(m,c).rem,np=nowPart(m,c);
     rows.push([c.name,c.due||'',m.name,m.email||'',label[status(m,c)],overdue(m,c)?'Yes':'',status(m,c)==='waived'?0:due(m,c),custom(m,c)?'Yes':'',got(m,c),left(m,c),np?np.label:'',np?np.amt:'',np?np.date:'',rem?new Date(rem).toISOString().slice(0,10):''])}));
+  if(club.spent.length){
+    rows.push([],['Club spending'],['Date','What for','Amount']);
+    [...club.spent].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([x.date,x.what,x.amt]));
+    rows.push([],['Money in','',moneyIn()],['Spent','',moneyOut()],['Money left','',moneyIn()-moneyOut()]);
+  }
   download(`flatdues-${slug(club.name)}-${today()}.csv`,'﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
   toast('Spreadsheet downloaded');
 };
