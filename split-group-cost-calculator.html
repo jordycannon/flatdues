@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split a Group Cost Calculator: Court, Field or Cabin Booking Split | FlatDues</title>
+<meta name="description" content="Free calculator to split a group cost: enter the total for a court, field, cabin or group gift and how many people are in, and get each person's share, what happens if someone drops out, a pay link and a message to send.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/split-group-cost-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=split-calculator">Open app →</a></nav>
+<h1>Split a Group Cost Calculator</h1>
+<p class="sub">Booked a court, a field, a cabin or a group gift? Type in the total and how many people are in. You'll get each person's share, what it becomes if someone drops out, a pay link and a message to send.</p>
+<div class="card">
+  <div class="presets" aria-label="Examples">
+    <button data-t="120" data-n="8" data-w="Court booking">🎾 Court</button>
+    <button data-t="250" data-n="22" data-w="Field rental">⚽ Field</button>
+    <button data-t="1400" data-n="9" data-w="Cabin weekend">🏕️ Cabin</button>
+    <button data-t="90" data-n="12" data-w="Coach's gift">🎁 Gift</button>
+  </div>
+  <label for="what">What is it for?</label><input id="what" value="Court booking" maxlength="60">
+  <div class="row">
+    <div><label for="total">Total cost ($)</label><input id="total" type="number" min="0" step="0.01" value="120" inputmode="decimal"></div>
+    <div><label for="people">People splitting it</label><input id="people" type="number" min="1" step="1" value="8" inputmode="numeric"></div>
+  </div>
+  <div class="row">
+    <div><label for="extra">Extra costs ($, optional)</label><input id="extra" type="number" min="0" step="0.01" value="0" inputmode="decimal" placeholder="Balls, snacks, fees"></div>
+    <div><label for="round">Round each share up to</label><select id="round"><option value="0.01">Exact cents</option><option value="1" selected>Nearest $1</option><option value="5">Nearest $5</option></select></div>
+  </div>
+  <label for="venmo">Your Venmo username (optional, for a pay link)</label><input id="venmo" placeholder="your-venmo-name">
+  <div class="result" id="out">
+    <div class="small">Each person pays</div>
+    <div class="big" id="each">$15</div>
+    <div class="small" id="detail"></div>
+    <table class="drop" id="drop"></table>
+    <div id="linkBox" style="display:none;margin-top:16px"><div class="small">Venmo pay link</div><div id="link" style="word-break:break-all;font-size:15px;margin:4px 0 8px"></div><button class="copy" id="copyLink">Copy link</button></div>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+  </div>
+</div>
+<article class="guide">
+<h2>How the split works</h2>
+<p>The calculator adds the total and any extra costs, divides by the number of people, then rounds each share <b>up</b>. Rounding up means the person who booked never ends up short. The few dollars left over are shown so you can put them toward the next booking or give them back.</p>
+<h2>Why the "if someone drops out" table matters</h2>
+<p>A court or field costs the same whether 8 or 6 people show up. If you split it before people commit, the ones who stay end up paying more. Send the table with your message so everyone sees what happens if people bail, and ask everyone to pay before the booking, not after.</p>
+<h2>Tips so you're not left paying for everyone</h2>
+<ul>
+<li><b>Collect before you book</b> when the place wants payment up front.</li>
+<li><b>Make the deadline clear.</b> "Pay by Thursday so I can book Saturday" works better than "pay me whenever".</li>
+<li><b>A paid spot stays paid.</b> If someone can't come, they can find someone to take their place instead of asking for a refund.</li>
+<li><b>Keep a list of who's paid</b> so you only remind the people who still owe.</li>
+</ul>
+<h2>Doing this every week or every season?</h2>
+<p>If it's the same group again and again (a weekly court, a league, a club), FlatDues gives everyone their own pay link with Venmo, PayPal, Cash App or Zelle, lets you set a different amount for anyone, and shows who's paid at a glance.</p>
+</article>
+<div class="cta">
+  <h3>Same group, every week? Stop chasing people 💸</h3>
+  <p>FlatDues gives each person their own pay page and shows you who's paid, so you don't have to scroll back through the group chat.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=split-calculator">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./dues-calculator.html">Club dues calculator<span>Work out what each member should pay</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./dues-reminder.html">Dues reminder generator<span>Ready-to-send reminder texts</span></a><a href="./dues-tracker-template.html">Free dues tracker template<span>Spreadsheet for Google Sheets or Excel</span></a><a href="./treasurer-report-generator.html">Treasurer report generator<span>A clean money report for meetings</span></a><a href="./club-dues-guides.html">Dues guides by club type<span>Tennis, soccer, PTA and more</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+(Math.round(n*100)%100===0?Math.round(n).toLocaleString('en-US'):n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
+function share(cost,n,step){if(n<1)return 0;const raw=cost/n;return Math.ceil(raw/step-1e-9)*step}
+function build(){
+  const total=Math.max(0,parseFloat($('total').value)||0),extra=Math.max(0,parseFloat($('extra').value)||0);
+  const n=Math.max(1,Math.floor(parseFloat($('people').value)||1)),step=parseFloat($('round').value);
+  const what=$('what').value.trim()||'Group cost',cost=total+extra,each=share(cost,n,step),left=each*n-cost;
+  $('each').textContent=money(each);
+  $('detail').textContent=money(cost)+' split '+n+' ways'+(left>0.004?' · '+money(left)+' left over after rounding up':'');
+  const t=$('drop');t.replaceChildren();
+  [1,2,3].filter(k=>n-k>=1).forEach(k=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent='If '+k+' drop'+(k>1?'':'s')+' out ('+(n-k)+' people)';b.textContent=money(share(cost,n-k,step))+' each';tr.append(a,b);t.appendChild(tr)});
+  const vn=$('venmo').value.trim().replace(/^@/,'');let url='';
+  if(vn&&each>0){url='https://venmo.com/'+encodeURIComponent(vn)+'?txn=pay&amount='+each.toFixed(2)+'&note='+encodeURIComponent(what);$('link').textContent=url;$('linkBox').style.display='block'}else $('linkBox').style.display='none';
+  $('msg').textContent=what+' is '+money(cost)+' total. Split '+n+' ways, that\'s '+money(each)+' each.'+(url?'\nPay here: '+url:'')+'\nPlease pay before we book so nobody gets stuck covering it. Thanks!';
+  const b=$('useIt'),r=Math.ceil(each);b.href='./app.html?ref=split-calculator'+(r>0?'&amount='+r:'')+'&club='+encodeURIComponent(what);b.textContent=r>0?'Collect $'+r+' from everyone with FlatDues \u2192':'Try FlatDues \u2192';
+}
+function copy(btn,text){return async()=>{const o=btn.textContent;try{await navigator.clipboard.writeText(text());btn.textContent='Copied \u2713'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}}
+$('copyMsg').onclick=copy($('copyMsg'),()=>$('msg').textContent);
+$('copyLink').onclick=copy($('copyLink'),()=>$('link').textContent);
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{$('total').value=b.dataset.t;$('people').value=b.dataset.n;$('what').value=b.dataset.w;$('extra').value=0;build()});
+['what','total','people','extra','round','venmo'].forEach(id=>$(id).addEventListener('input',build));
+build();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
