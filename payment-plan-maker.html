@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dues Payment Plan Maker: Split Dues Into a Deposit and Payments | FlatDues</title>
+<meta name="description" content="Free dues payment plan maker: enter the total each member owes, a deposit and how many payments, and get a dated payment schedule, a check against your deadline, and a message to send your club or team.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/payment-plan-maker.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.drop td:first-child{color:var(--g2);width:38%}
+.ok{margin-top:12px;font-size:15px;font-weight:600}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=payment-plan-maker">Open app →</a></nav>
+<h1>Dues Payment Plan Maker</h1>
+<p class="sub">Dues too big to ask for all at once? Enter what each member owes, an optional deposit and how many payments. You'll get a dated schedule, a check against your deadline, and a message to send the group.</p>
+<div class="card">
+  <div class="presets" aria-label="Examples">
+    <button data-w="Hunting club dues" data-t="1320" data-d="500" data-n="2" data-f="month" data-o="60" data-b="135">🦌 Hunting lease</button>
+    <button data-w="Travel team fees" data-t="900" data-d="150" data-n="5" data-f="month" data-o="7" data-b="">⚽ Travel team</button>
+    <button data-w="Chapter dues" data-t="600" data-d="0" data-n="4" data-f="month" data-o="14" data-b="">🏛️ Semester dues</button>
+    <button data-w="Cabin trip" data-t="400" data-d="100" data-n="3" data-f="2week" data-o="7" data-b="">🏕️ Group trip</button>
+  </div>
+  <label for="what">What is it for?</label><input id="what" value="Hunting club dues" maxlength="60">
+  <div class="row">
+    <div><label for="total">Total each member owes ($)</label><input id="total" type="number" min="0" step="1" value="1320" inputmode="decimal"></div>
+    <div><label for="dep">Deposit ($, 0 for none)</label><input id="dep" type="number" min="0" step="1" value="500" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="n">Payments after the deposit</label><select id="n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select></div>
+    <div><label for="freq">How often</label><select id="freq"><option value="week">Every week</option><option value="2week">Every 2 weeks</option><option value="month" selected>Every month</option></select></div>
+  </div>
+  <div class="row">
+    <div><label for="start">First due date</label><input id="start" type="date"></div>
+    <div><label for="need">Money needed in full by (optional)</label><input id="need" type="date"></div>
+  </div>
+  <div class="result" id="out">
+    <div class="small">Each member pays</div>
+    <div class="big" id="head">$500 deposit, then 2 × $410</div>
+    <table class="drop" id="sched"></table>
+    <div class="ok" id="check"></div>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+  </div>
+</div>
+<article class="guide">
+<h2>How the plan is worked out</h2>
+<p>The deposit comes first. What's left is split evenly across the payments in whole dollars, and any leftover dollars go on the <b>last</b> payment, so the schedule always adds up to exactly the total. Dates are spaced out from your first due date, every week, every 2 weeks or on the same day each month.</p>
+<h2>Why use a deposit?</h2>
+<p>A deposit tells you who's really in <i>before</i> you commit the group's money to a lease, a tournament entry, a venue or a trip. Make it big enough to cover your first bill, and say clearly whether it's refundable. Once you've paid someone else with it, it usually isn't.</p>
+<h2>Set dates from your deadline, not the season</h2>
+<p>If the club has to pay a landowner, a league or a venue by a fixed date, put that in "Money needed in full by". The plan tells you whether the last payment lands in time. If it doesn't, start earlier, add a payment, or raise the deposit. Leave yourself a week or two of room for late payers.</p>
+<h2>Tips that keep payment plans on track</h2>
+<ul>
+<li><b>Send the whole schedule once</b>, at the start. Nobody can say they didn't know when money was due.</li>
+<li><b>Remind before each date, not after.</b> The <a href="./dues-reminder.html">dues reminder generator</a> writes friendly reminders.</li>
+<li><b>Give a pay link with the amount filled in.</b> Make one with the <a href="./payment-link-generator.html">payment link generator</a>.</li>
+<li><b>Track every payment for every member.</b> The <a href="./dues-tracker-template.html">free tracker template</a> works, or FlatDues does it for you.</li>
+<li><b>Write down what happens if someone drops out</b> partway through, before it happens.</li>
+</ul>
+<p>Not sure what the total should be? Start with the <a href="./dues-calculator.html">club dues calculator</a>. For a worked example with a deposit, see <a href="./dues-for-hunting-club.html">how a hunting club collects its lease money</a>.</p>
+</article>
+<div class="cta">
+  <h3>Let FlatDues collect the payments 💸</h3>
+  <p>FlatDues gives every member their own pay page (Venmo, PayPal, Cash App or Zelle), lets you set a different amount for anyone, and shows who's paid at a glance, so you're not keeping score in the group chat.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=payment-plan-maker">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./dues-calculator.html">Club dues calculator<span>Work out what each member should pay</span></a><a href="./split-group-cost-calculator.html">Split a group cost<span>Court, field or cabin booking split</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./dues-reminder.html">Dues reminder generator<span>Ready-to-send reminder texts</span></a><a href="./dues-tracker-template.html">Free dues tracker template<span>Spreadsheet for Google Sheets or Excel</span></a><a href="./treasurer-report-generator.html">Treasurer report generator<span>A clean money report for meetings</span></a><a href="./club-dues-guides.html">Dues guides by club type<span>Hunting club, soccer, PTA and more</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:0});
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=d=>MON[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():'');
+const parse=v=>{if(!v)return null;const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function step(base,k,f){if(f==='week')return new Date(base.getFullYear(),base.getMonth(),base.getDate()+7*k);if(f==='2week')return new Date(base.getFullYear(),base.getMonth(),base.getDate()+14*k);const t=new Date(base.getFullYear(),base.getMonth()+k,1);const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(base.getDate(),last));return t}
+function addDays(n){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d}
+function plan(){
+  const total=Math.max(0,Math.round(parseFloat($('total').value)||0));
+  const dep=Math.min(total,Math.max(0,Math.round(parseFloat($('dep').value)||0)));
+  const n=parseInt($('n').value,10),f=$('freq').value,what=$('what').value.trim()||'Dues';
+  const start=parse($('start').value)||addDays(7),need=parse($('need').value);
+  const rest=total-dep,base=Math.floor(rest/n),last=rest-base*(n-1);
+  const rows=[];let k=0;
+  if(dep>0)rows.push({label:'Deposit',amt:dep,date:step(start,k++,f)});
+  for(let i=0;i<n;i++)rows.push({label:'Payment '+(i+1),amt:i===n-1?last:base,date:step(start,k++,f)});
+  return {total,dep,n,f,what,rows,need,base,last};
+}
+function build(){
+  const p=plan();
+  $('head').textContent=(p.dep>0?money(p.dep)+' deposit, then ':'')+(p.base===p.last?p.n+' × '+money(p.base):(p.n-1>0?(p.n-1)+' × '+money(p.base)+' + ':'')+money(p.last));
+  const t=$('sched');t.replaceChildren();
+  p.rows.forEach(r=>{const tr=document.createElement('tr');[r.label,fmt(r.date),money(r.amt)].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td)});t.appendChild(tr)});
+  const end=p.rows[p.rows.length-1].date,c=$('check');
+  if(p.need){const gap=Math.round((p.need-end)/864e5);c.textContent=gap>=0?'✅ Paid in full by '+fmt(end)+', '+gap+' day'+(gap===1?'':'s')+' before your '+fmt(p.need)+' deadline.':'⚠️ The last payment ('+fmt(end)+') is '+(-gap)+' day'+(gap===-1?'':'s')+' after your '+fmt(p.need)+' deadline. Start earlier, add a payment or raise the deposit.'}
+  else c.textContent='Paid in full by '+fmt(end)+'. Total: '+money(p.total)+' per member.';
+  const lines=p.rows.map(r=>'• '+money(r.amt)+' by '+fmt(r.date)+(r.label==='Deposit'?' (deposit, holds your spot)':''));
+  $('msg').textContent='Hi everyone! Here\u2019s the payment plan for '+p.what.toLowerCase()+': '+money(p.total)+' per member, split up so it\u2019s easier:\n'+lines.join('\n')+'\nPay any time before each date. I\u2019ll send a pay link and a reminder a few days before each one. Thanks!';
+  const b=$('useIt'),first=p.rows[0].amt;b.href='./app.html?ref=payment-plan-maker'+(first>0?'&amount='+first:'')+'&club='+encodeURIComponent(p.what);b.textContent=first>0?'Collect the first '+money(first)+' with FlatDues →':'Try FlatDues →';
+}
+$('copyMsg').onclick=async()=>{const btn=$('copyMsg'),o=btn.textContent;try{await navigator.clipboard.writeText($('msg').textContent);btn.textContent='Copied ✓'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)};
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const d=b.dataset;$('what').value=d.w;$('total').value=d.t;$('dep').value=d.d;$('n').value=d.n;$('freq').value=d.f;$('start').value=iso(addDays(+d.o));$('need').value=d.b?iso(addDays(+d.b)):'';build()});
+$('start').value=iso(addDays(60));$('need').value=iso(addDays(135));
+['what','total','dep','n','freq','start','need'].forEach(id=>$(id).addEventListener('input',build));
+build();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
