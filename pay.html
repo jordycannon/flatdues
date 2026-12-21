@@ -23,6 +23,7 @@
   <div class="card">
     <p class="mut" id="pRound"></p>
     <div class="big" id="pAmt"></div>
+    <div id="pNameWrap" class="hide"><label for="pName">Your name</label><input id="pName" placeholder="First and last name" autocomplete="name" maxlength="60"><p class="err" id="pNameErr" style="color:var(--red);font-size:14px;margin-top:6px"></p></div>
     <div class="links" id="pLinks"></div>
   </div>
   <div class="card">
@@ -50,10 +51,14 @@ function dueWords(u){if(!/^\d{4}-\d{2}-\d{2}$/.test(u||''))return '';const t=tod
 // Several collections in one link: d.x = [{r:name,a:amount,u:date,i:part label}]
 const items=d&&Array.isArray(d.x)?d.x.filter(i=>i&&typeof i.r==='string'&&Number(i.a)>0):[];
 if(d&&items.length>1)d.a=items.reduce((a,i)=>a+Math.round(i.a),0);
-if(!d||!d.c||!d.a||!d.p){$('bad').classList.remove('hide')}else{
-  const amt=Math.round(d.a),note=encodeURIComponent(`${items.length>1?items.map(i=>i.r).join(' + '):d.r} - ${d.m}`);
+// QR poster links (d.q) are for the whole club: no member name, so the payer types it in
+const poster=!!(d&&d.q&&!d.m);
+if(poster){d.m=''}
+if(!d||!d.c||!d.a||!d.p||(!poster&&!d.m)){$('bad').classList.remove('hide')}else{
+  const amt=Math.round(d.a);
   $('pClub').textContent=d.c;
-  $('pHi').textContent=`Hi ${d.m.split(' ')[0]}, your dues are ready`;
+  $('pHi').textContent=poster?'Pay your dues':`Hi ${d.m.split(' ')[0]}, your dues are ready`;
+  if(poster)$('pNameWrap').classList.remove('hide');
   $('pRound').textContent=d.r;
   if(/^\d{4}-\d{2}-\d{2}$/.test(d.u||'')){const dt=new Date(d.u+'T12:00:00'),z=n=>String(n).padStart(2,'0'),n=new Date(),t=`${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}`;
     const f=dt.toLocaleDateString(undefined,{month:'long',day:'numeric'});
@@ -68,6 +73,8 @@ if(!d||!d.c||!d.a||!d.p){$('bad').classList.remove('hide')}else{
     $('pAmt').after(box);
   }
   if(Number(d.t)>amt){const p=document.createElement('p');p.className='mut';p.style.fontSize='14px';p.textContent=`$${Math.round(d.t-amt)} left for later parts after this one.`;$('pAmt').after(p)}
+  function build(){
+  const note=encodeURIComponent(`${items.length>1?items.map(i=>i.r).join(' + '):d.r}${d.m?' - '+d.m:''}`);
   const L=[];
   if(d.p.venmo)L.push(`<a class="btn full" href="https://venmo.com/${encodeURIComponent(d.p.venmo)}?txn=pay&amount=${amt}&note=${note}">Pay $${amt} with Venmo</a>`);
   if(d.p.paypal)L.push(`<a class="btn full" href="https://paypal.me/${encodeURIComponent(d.p.paypal)}/${amt}">Pay $${amt} with PayPal</a>`);
@@ -77,6 +84,13 @@ if(!d||!d.c||!d.a||!d.p){$('bad').classList.remove('hide')}else{
   if(d.p.zelle)$('zCopy').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(d.p.zelle):Promise.reject()).then(()=>{const t=$('toast');t.textContent='Copied';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500)},()=>prompt('Copy:',d.p.zelle))};
   if(d.e){$('pDone').href=`mailto:${encodeURIComponent(d.e)}?subject=${encodeURIComponent((items.length>1?'Paid: everything for '+d.c:'Paid: '+d.r)+' - '+d.m)}&body=${encodeURIComponent(items.length>1?`Hi! I just paid $${amt} for ${d.c}:\n\n${items.map(i=>`• ${i.r}: $${Math.round(i.a)}`).join('\n')}\n\n- ${d.m}`:`Hi! I just paid my ${d.r} ($${amt}) for ${d.c}.\n\n- ${d.m}`)}`}
   else{$('pDone').parentElement.classList.add('hide')}
+  }
+  build();
+  if(poster){
+    $('pName').oninput=()=>{d.m=$('pName').value.trim().replace(/\s+/g,' ');$('pNameErr').textContent='';build()};
+    // Payment and "I've paid" buttons need a name first, so the organizer knows who paid
+    document.addEventListener('click',e=>{const a=e.target.closest('#pLinks a,#pDone');if(a&&!d.m){e.preventDefault();$('pNameErr').textContent='Type your name first, so your organizer knows who paid.';$('pName').focus()}},true);
+  }
   $('good').classList.remove('hide');
 }
 </script>

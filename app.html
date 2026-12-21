@@ -56,6 +56,9 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
 .spamt{font-weight:700;color:var(--g9);white-space:nowrap}
 #spList .row{flex-wrap:nowrap}#spList .who{flex:1 1 auto}#spList .acts{flex:none;padding-left:0;display:flex;align-items:center;gap:6px}
 .newtag{font-size:11px;font-weight:700;color:#fff;background:var(--g4);padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.qrimg{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:6px 0 4px}
+#qrPrint{display:none}
+@media print{body.printqr>*{display:none!important}body.printqr #qrPrint{display:block!important}body.printqr{background:#fff}#qrPrint img{width:100%;max-width:7in;display:block;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -182,6 +185,16 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
     </div>
   </div>
 
+  <div class="card" id="qrCard">
+    <h2>QR pay poster <span class="newtag">NEW</span></h2>
+    <p class="mut">Print it or put it on a screen at your meeting. Members scan it with their phone camera, type their name and pay you on the spot.</p>
+    <label for="qrAmt">Amount on the poster ($)</label>
+    <input id="qrAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="30">
+    <p class="hint">Members with their own rate, or paying in parts, should use their personal pay link instead.</p>
+    <p class="err" id="qrErr"></p>
+    <div class="btnrow"><button class="btn" id="qrMake">Make poster</button></div>
+  </div>
+
   <div class="card">
     <h2>Backup</h2>
     <p class="mut">Your list is only saved in this browser. Download a backup now and then, so clearing your browser or switching phones never loses who's paid.</p>
@@ -272,10 +285,25 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
   </div>
 </dialog>
 
+<dialog id="qrDlg">
+  <h2>Your QR pay poster</h2>
+  <p class="mut">Scanning it opens a pay page for your club.</p>
+  <img id="qrImg" class="qrimg" alt="QR pay poster">
+  <div class="opts">
+    <button class="btn" id="qrPrintBtn">Print poster</button>
+    <button class="btn ghost hide" id="qrShare">Share image</button>
+    <button class="btn ghost" id="qrSave">Download image</button>
+    <button class="btn ghost" id="qrCopy">Copy pay link</button>
+  </div>
+  <div style="text-align:center;margin-top:10px"><button class="linkbtn" id="qrClose">Close</button></div>
+</dialog>
+<div id="qrPrint"><img id="qrPrintImg" alt=""></div>
+
 <input type="file" id="restoreFile" accept=".json,application/json" class="hide">
 <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv,text/plain" class="hide">
 <div class="toast" id="toast"></div>
 
+<script src="qr.js"></script>
 <script>
 const KEY='flatdues-club';
 const $=id=>document.getElementById(id);
@@ -389,7 +417,7 @@ $('saveSetup').onclick=()=>{
   $('setupErr').textContent='';
   const round=$('cRound').value.trim()||'Dues',due=validDate($('cDue').value);
   if(club){Object.assign(club,{name,email:$('cEmail').value.trim(),pay});Object.assign(col(),{name:round,amount},nParts()>1?{}:{due})}
-  else club={name,email:$('cEmail').value.trim(),pay,members:[],cols:[{id:'c1',name:round,amount,due}],cur:'c1'};
+  else club={name,email:$('cEmail').value.trim(),pay,members:[],spent:[],cols:[{id:'c1',name:round,amount,due}],cur:'c1'};
   save();render();show('dash');
 };
 $('editBtn').onclick=openSetup;
@@ -427,6 +455,7 @@ function pillText(m){
 }
 
 function render(){
+  if(typeof fillQrAmt==='function')fillQrAmt();
   const c=col(),ms=club.members,count=s=>ms.filter(m=>status(m)===s).length;
   $('dName').textContent=club.name;
   const nc=ms.filter(m=>custom(m)).length;
@@ -893,6 +922,60 @@ $('restoreFile').onchange=()=>{
   r.readAsText(f);
 };
 
+
+// QR pay poster: one club-wide pay link (pay.html asks the member's name) drawn as a printable image
+function posterLink(amt){
+  const c=col(),d={q:1,c:club.name,r:c.name,a:amt,e:club.email,p:club.pay};
+  if(c.due)d.u=c.due;
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+  return new URL('pay.html#'+b,location.href).href;
+}
+function qrAmt(){return Math.round(Number($('qrAmt').value))}
+function fitText(x,t,max,size,weight){let f=size;do{x.font=`${weight} ${f}px Inter,system-ui,sans-serif`;f-=2}while(x.measureText(t).width>max&&f>20);return t}
+async function drawPoster(link,amt){
+  try{await Promise.all([document.fonts.load('700 60px Inter'),document.fonts.load('500 30px Inter')])}catch(e){}
+  const W=1080,H=1440,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim();
+  x.fillStyle=v('--g1')||'#EAF3DE';x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(60,60,W-120,H-120,48);x.fill();
+  x.textAlign='center';x.textBaseline='alphabetic';
+  x.fillStyle=v('--g9')||'#173404';fitText(x,club.name,W-200,76,700);x.fillText(club.name,W/2,200);
+  const c=col();let sub=c.name;if(c.due)sub+=' · due '+new Date(c.due+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric'});
+  x.fillStyle=v('--mut')||'#5b6650';fitText(x,sub,W-200,38,500);x.fillText(sub,W/2,262);
+  x.fillStyle=v('--g6')||'#3B6D11';x.font='700 96px Inter,system-ui,sans-serif';x.fillText(money(amt),W/2,380);
+  // QR code
+  const q=qrcode(0,'M');q.addData(link,'Byte');q.make();
+  const n=q.getModuleCount(),size=640,cell=size/(n+8),ox=(W-size)/2,oy=430;
+  x.fillStyle='#fff';x.fillRect(ox,oy,size,size);x.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(Math.floor(ox+(k+4)*cell),Math.floor(oy+(r+4)*cell),Math.ceil(cell),Math.ceil(cell));
+  x.fillStyle=v('--g9')||'#173404';x.font='700 64px Inter,system-ui,sans-serif';x.fillText('Scan to pay',W/2,1150);
+  const ways=[club.pay.venmo&&'Venmo',club.pay.paypal&&'PayPal',club.pay.cash&&'Cash App',club.pay.zelle&&'Zelle'].filter(Boolean).join(' · ');
+  x.fillStyle=v('--mut')||'#5b6650';fitText(x,'Point your phone camera here · '+ways,W-200,32,500);x.fillText('Point your phone camera here · '+ways,W/2,1210);
+  x.fillStyle=v('--g4')||'#639922';x.font='600 28px Inter,system-ui,sans-serif';x.fillText('✓ Paid with FlatDues',W/2,1310);
+  return cv;
+}
+let qrBlob=null,qrUrl='';
+$('qrMake').onclick=async()=>{
+  const amt=qrAmt();
+  if(!amt||amt<1){$('qrErr').textContent='Add the amount members should pay, like 30.';$('qrAmt').focus();return}
+  $('qrErr').textContent='';club.qrAmt=amt;club.qrCol=club.cur+':'+col().amount;save();
+  const cv=await drawPoster(posterLink(amt),amt);
+  if(qrUrl)URL.revokeObjectURL(qrUrl);
+  qrBlob=await new Promise(r=>cv.toBlob(r,'image/png'));qrUrl=URL.createObjectURL(qrBlob);
+  $('qrImg').src=qrUrl;$('qrPrintImg').src=qrUrl;
+  const f=new File([qrBlob],`${slug(club.name)}-pay-poster.png`,{type:'image/png'});
+  $('qrShare').classList.toggle('hide',!(navigator.canShare&&navigator.canShare({files:[f]})));
+  $('qrDlg').showModal();
+};
+$('qrSave').onclick=()=>{const a=document.createElement('a');a.href=qrUrl;a.download=`${slug(club.name)}-pay-poster.png`;document.body.appendChild(a);a.click();a.remove();toast('Poster downloaded')};
+$('qrShare').onclick=()=>navigator.share({files:[new File([qrBlob],`${slug(club.name)}-pay-poster.png`,{type:'image/png'})],title:`${club.name}: pay your dues`}).catch(()=>{});
+$('qrCopy').onclick=()=>copyText(posterLink(qrAmt()),'Pay link copied');
+$('qrClose').onclick=()=>$('qrDlg').close();
+$('qrPrintBtn').onclick=()=>{$('qrDlg').close();document.body.classList.add('printqr');setTimeout(()=>window.print(),50)};
+window.addEventListener('afterprint',()=>document.body.classList.remove('printqr'));
+// Fill the poster amount when the dashboard opens or the collection changes, without wiping what's being typed
+var qrFor=null;
+function fillQrAmt(){if(!club)return;const k=club.cur+':'+col().amount;if(qrFor===k)return;qrFor=k;$('qrAmt').value=club.qrAmt&&club.qrCol===k?club.qrAmt:col().amount}
 if(club&&club.share){$('shFull').checked=!!club.share.full;$('shAmt').checked=!!club.share.amts}
 if(club){save();render();show('dash')}else{openSetup();const q=new URLSearchParams(location.search),a=Math.round(Number(q.get('amount')));if(a>0&&!$('cAmt').value)$('cAmt').value=a;const cn=(q.get('club')||'').slice(0,60);if(cn&&!$('cName').value)$('cName').value=cn}
 </script>
