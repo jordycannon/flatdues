@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundraiser Goal Calculator: How Much Does Each Person Need to Sell? | FlatDues</title>
+<meta name="description" content="Free fundraiser calculator: enter your goal, price, cost and number of sellers to see how many items your group and each person need to sell after costs.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/fundraiser-goal-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.drop td:first-child{color:var(--g2);width:38%}
+.ok{margin-top:12px;font-size:15px;font-weight:600}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=fundraiser-calculator">Open app →</a></nav>
+<h1>Fundraiser Goal Calculator</h1>
+<p class="sub">Find out how many items your group needs to sell, and how many each person needs to sell, to hit your goal after costs. Free, no signup.</p>
+<div class="card">
+  <div class="presets" aria-label="Examples">
+    <button data-w="Candy bars" data-g="1000" data-r="0" data-p="2" data-c="1" data-n="20" data-k="4">🍫 Candy bars</button>
+    <button data-w="Car washes" data-g="600" data-r="0" data-p="10" data-c="1" data-n="15" data-k="1">🚗 Car wash</button>
+    <button data-w="T-shirts" data-g="1500" data-r="0" data-p="20" data-c="9" data-n="25" data-k="3">👕 T-shirts</button>
+    <button data-w="Baked goods" data-g="300" data-r="0" data-p="3" data-c="0.75" data-n="12" data-k="1">🧁 Bake sale</button>
+  </div>
+  <label for="what">What are you selling?</label><input id="what" value="Candy bars" maxlength="40">
+  <div class="row">
+    <div><label for="goal">Money you need ($)</label><input id="goal" type="number" min="0" value="1000" inputmode="decimal"></div>
+    <div><label for="raised">Already raised ($)</label><input id="raised" type="number" min="0" value="0" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="price">Price of each one ($)</label><input id="price" type="number" min="0" step="0.01" value="2" inputmode="decimal"></div>
+    <div><label for="cost">What each one costs you ($)</label><input id="cost" type="number" min="0" step="0.01" value="1" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="people">People selling</label><input id="people" type="number" min="1" step="1" value="20" inputmode="numeric"></div>
+    <div><label for="weeks">Weeks to sell</label><input id="weeks" type="number" min="1" step="1" value="4" inputmode="numeric"></div>
+  </div>
+  <div class="result">
+    <div class="small">Each person needs to sell</div>
+    <div class="big" id="head"></div>
+    <table class="drop" id="rows"></table>
+    <div class="ok" id="tip"></div>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+  </div>
+</div>
+<article class="guide">
+<h2>How it's worked out</h2>
+<div class="box">Profit on each item = price − what it costs you<br>Items to sell = money still needed ÷ profit on each item<br>Per person = items to sell ÷ people selling<br><br>Everything is rounded up, so you land on the goal or a little over.</div>
+<p>For the candy bar example: each $2 bar costs $1, so it makes $1. To raise $1,000 the group sells 1,000 bars, which is 50 each for 20 people, or about 13 a week for 4 weeks.</p>
+<h2>The mistake that sinks most plans</h2>
+<p>It's easy to count the sales and forget the costs. Selling 500 of those bars brings in $1,000, but half of it goes to paying for the candy. You'd be <b>$500 short</b> and think you were done. Always work from profit, not sales.</p>
+<h2>Plan for people who don't sell</h2>
+<p>In most groups, not everyone sells their share. The calculator shows what happens if only 7 in 10 people do. If that number looks impossible, change the plan now: raise the price, pick something with more profit in each sale, or lower the goal.</p>
+<h2>If the number per person is too high</h2>
+<ul>
+<li><b>Earn more on each one.</b> Going from $1 to $2 profit cuts the number you need to sell in half.</li>
+<li><b>Sell to people outside the group.</b> A table outside a busy store reaches more buyers than asking the same relatives again. Ask the store first.</li>
+<li><b>Get the costs donated.</b> If parents bake or a shop gives supplies, almost the whole price is profit.</li>
+<li><b>Mix it.</b> Raise half by selling and collect the rest as a small amount from each member. The calculator shows what each person would pay with no fundraiser at all, so you can compare.</li>
+</ul>
+<h2>Before you start</h2>
+<ul>
+<li><b>Order less than you need the first time</b>, unless you can return what doesn't sell.</li>
+<li><b>Have one person hold the money</b> and a second person check the count.</li>
+<li><b>Check the rules</b> for your school, park or city. Raffles and home-baked food often have their own.</li>
+<li><b>Take payments by phone.</b> The <a href="./payment-qr-code-generator.html">payment QR code sign maker</a> prints a sign people can scan with Venmo, PayPal or Cash App.</li>
+<li><b>Show where the money went.</b> The <a href="./treasurer-report-generator.html">treasurer report generator</a> makes a one-page report for the group.</li>
+</ul>
+</article>
+<div class="cta">
+  <h3>Rather just collect it? 💸</h3>
+  <p>FlatDues gives every member their own pay page (Venmo, PayPal, Cash App or Zelle) and shows you who's paid, so nobody has to chase anyone.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=fundraiser-calculator">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./payment-qr-code-generator.html">Payment QR code sign maker<span>A printable scan-to-pay sign</span></a><a href="./dues-calculator.html">Club dues calculator<span>Work out what each member should pay</span></a><a href="./split-group-cost-calculator.html">Split a group cost<span>Court, field or cabin booking split</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./dues-reminder.html">Dues reminder generator<span>Ready-to-send reminder texts</span></a><a href="./dues-tracker-template.html">Free dues tracker template<span>Spreadsheet for Google Sheets or Excel</span></a><a href="./treasurer-report-generator.html">Treasurer report generator<span>A clean money report for meetings</span></a><a href="./club-dues-guides.html">Dues guides by club type<span>Hunting club, soccer, PTA and more</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>Math.max(0,parseFloat($(id).value)||0);
+const int=n=>n.toLocaleString('en-US');
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:Math.round(n*100)%100?2:0,maximumFractionDigits:2});
+const up=n=>Math.ceil(n-1e-9);
+function build(){
+  const what=$('what').value.trim()||'Items',w=what.toLowerCase(),need=Math.max(0,num('goal')-num('raised')),price=num('price'),cost=num('cost');
+  const profit=(Math.round(price*100)-Math.round(cost*100))/100,people=Math.max(1,Math.round(num('people'))),weeks=Math.max(1,Math.round(num('weeks')));
+  const t=$('rows');t.replaceChildren();const btn=$('useIt'),each=up(need/people);
+  btn.href='./app.html?ref=fundraiser-calculator'+(each>0?'&amount='+each:'');
+  btn.textContent=each>0?'Collect '+money(each)+' each with FlatDues →':'Try FlatDues →';
+  const stop=(h,tip)=>{$('head').textContent=h;$('tip').textContent=tip;$('msg').textContent='';$('copyMsg').hidden=true};
+  if(need<=0)return stop('Goal reached 🎉','You already have what you need. Raise the goal to keep going.');
+  if(profit<=0)return stop('No profit yet','⚠️ Each one costs you as much as you sell it for. Raise the price or find a cheaper supplier.');
+  $('copyMsg').hidden=false;
+  const total=up(need/profit),per=up(total/people),sellers=Math.max(1,Math.floor(people*.7)),less=up(total/sellers);
+  $('head').textContent=int(per)+' '+w;
+  [['Whole group sells',int(total)],['Per person each week',int(up(per/weeks))],['Profit on each one',money(profit)],['Total sales',money(total*price)],['Cost to buy them',money(total*cost)],['Money raised after costs',money(total*profit)],['If only '+sellers+' of '+people+' sell',int(less)+' each'],['With no fundraiser, each pays',money(each)]].forEach(r=>{const tr=document.createElement('tr');r.forEach(x=>{const d=document.createElement('td');d.textContent=x;tr.appendChild(d)});t.appendChild(tr)});
+  $('tip').textContent='Each '+money(1)+' you add to the price brings it down to '+int(up(up(need/(profit+1))/people))+' per person.';
+  $('msg').textContent='Hi everyone! We\u2019re raising '+money(need)+' by selling '+w+' for '+money(price)+' each. That\u2019s '+int(per)+' per person, or about '+int(up(per/weeks))+' a week for '+weeks+' week'+(weeks===1?'':'s')+'. If you can sell a few extra, it helps cover anyone who can\u2019t. Thanks!';
+}
+$('copyMsg').onclick=async()=>{const b=$('copyMsg'),o='Copy message';try{await navigator.clipboard.writeText($('msg').textContent);b.textContent='Copied ✓'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent=o,1600)};
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const d=b.dataset;$('what').value=d.w;$('goal').value=d.g;$('raised').value=d.r;$('price').value=d.p;$('cost').value=d.c;$('people').value=d.n;$('weeks').value=d.k;build()});
+['what','goal','raised','price','cost','people','weeks'].forEach(id=>$(id).addEventListener('input',build));
+build();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

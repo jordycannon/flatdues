@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Payment QR Code Sign Maker for Venmo, PayPal &amp; Cash App | FlatDues</title>
+<meta name="description" content="Make a free printable QR code sign for Venmo, PayPal or Cash App with the amount filled in. For bake sales, car washes, yard sales and club dues. No signup.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/payment-qr-code-generator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.drop td:first-child{color:var(--g2);width:38%}
+.ok{margin-top:12px;font-size:15px;font-weight:600}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+<style>[hidden]{display:none!important}#printArea{display:none}@media print{@page{margin:0}body{background:#fff}body>*{display:none!important}body>#printArea{display:block!important}#printImg{width:100%;max-height:100vh;object-fit:contain;display:block}}</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=qr-sign">Open app →</a></nav>
+<h1>Payment QR Code Sign Maker</h1>
+<p class="sub">Make a sign people can scan to pay you with Venmo, PayPal or Cash App, with the amount already filled in. Print it or show it on your phone. Free, no signup.</p>
+<div class="card">
+  <div class="presets" aria-label="Examples">
+    <button data-t="Bake sale" data-a="" data-n="Bake sale">🧁 Bake sale</button>
+    <button data-t="Car wash" data-a="10" data-n="Car wash">🚗 Car wash</button>
+    <button data-t="Club dues" data-a="25" data-n="Club dues">✅ Club dues</button>
+    <button data-t="Yard sale" data-a="" data-n="Yard sale">🏷️ Yard sale</button>
+  </div>
+  <label for="title">Title on the sign</label><input id="title" value="Bake sale" maxlength="40">
+  <div class="row">
+    <div><label for="amount">Amount ($, blank = they choose)</label><input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Any amount"></div>
+    <div><label for="note">Payment note (Venmo only)</label><input id="note" value="Bake sale" maxlength="60"></div>
+  </div>
+  <label for="venmo">Venmo username</label><input id="venmo" placeholder="your-venmo-name" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label for="paypal">PayPal.me name</label><input id="paypal" placeholder="yourpaypalname" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label for="cash">Cash App $cashtag</label><input id="cash" placeholder="yourcashtag" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label for="zelle">Zelle phone or email (shown as text)</label><input id="zelle" placeholder="Optional" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <div class="result">
+    <div class="small" id="hint">Type at least one username above to make your sign.</div>
+    <img id="sign" alt="Your payment sign" hidden style="width:100%;border-radius:10px;display:block">
+    <div id="btns" hidden><button class="copy" id="print">Print sign</button> <button class="copy" id="save">Download image</button></div>
+  </div>
+  <p style="font-size:14px;color:var(--mut);margin-top:12px">Your usernames stay in your browser. We don't save them.</p>
+</div>
+<article class="guide">
+<h2>Test it before you print a stack</h2>
+<p>Scan the sign with your own phone camera first and check three things: the right app opens, the name is <b>yours</b>, and the amount is right. A typo in a username can send money to a stranger, and those payments are hard to get back.</p>
+<h2>One price or any amount?</h2>
+<ul>
+<li><b>One price for everything</b> (a $10 car wash, $25 dues): fill in the amount. People scan, check and pay.</li>
+<li><b>Different prices</b> (a bake sale or yard sale): leave it blank, so buyers type the total themselves. Put your price list next to the sign.</li>
+<li><b>Two or three set prices:</b> make one sign for each and label them clearly.</li>
+</ul>
+<h2>Where to put the sign</h2>
+<ul>
+<li>Next to the cash box, at eye level, with another copy where the line starts so people can pay while they wait.</li>
+<li>Out of direct glare. If you laminate it, check that it still scans.</li>
+<li>Ask buyers to show you the "payment sent" screen, and check your own app when it's quiet.</li>
+<li>Keep a cash option. Not everyone uses these apps, and phone signal can be weak outdoors.</li>
+</ul>
+<h2>Why doesn't Zelle get a QR code here?</h2>
+<p>Zelle payments start inside each person's own bank app, and there's no standard web link that fills one in. So the sign shows your Zelle phone or email as text. Many bank apps can make a Zelle QR code for you, so look there if you want one.</p>
+<h2>Selling things, or collecting from friends?</h2>
+<p>These apps have different rules and fees for personal payments and for selling goods. If you sell regularly, check each app's business account rules first.</p>
+<p>Want links to text instead of a sign? Use the <a href="./payment-link-generator.html">payment link generator</a>. Raising money for a group? The <a href="./fundraiser-goal-calculator.html">fundraiser goal calculator</a> shows how much each person needs to sell.</p>
+</article>
+<div class="cta">
+  <h3>Collecting from the same group every time? 💸</h3>
+  <p>A sign can't tell you who hasn't paid. FlatDues gives each member their own pay page and shows who's paid at a glance.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=qr-sign">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./fundraiser-goal-calculator.html">Fundraiser goal calculator<span>How much each person needs to sell</span></a><a href="./dues-calculator.html">Club dues calculator<span>Work out what each member should pay</span></a><a href="./split-group-cost-calculator.html">Split a group cost<span>Court, field or cabin booking split</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./dues-reminder.html">Dues reminder generator<span>Ready-to-send reminder texts</span></a><a href="./dues-tracker-template.html">Free dues tracker template<span>Spreadsheet for Google Sheets or Excel</span></a><a href="./treasurer-report-generator.html">Treasurer report generator<span>A clean money report for meetings</span></a><a href="./club-dues-guides.html">Dues guides by club type<span>Hunting club, soccer, PTA and more</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<div id="printArea"><img id="printImg" alt=""></div>
+<script src="qr.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const user=id=>$(id).value.trim().replace(/^https?:\/\/(www\.)?(venmo\.com\/(u\/)?|paypal\.me\/|paypal\.com\/paypalme\/|cash\.app\/)/i,'').replace(/^[@$]+/,'').replace(/[\/?].*$/,'').replace(/\s/g,'');
+const amt=()=>{const n=Math.round((parseFloat($('amount').value)||0)*100)/100;return n>0?(n%1?n.toFixed(2):String(n)):''};
+function methods(){const a=amt(),n=$('note').value.trim(),m=[];
+  if(user('venmo'))m.push({n:'Venmo',h:'@'+user('venmo'),u:'https://venmo.com/'+encodeURIComponent(user('venmo'))+'?txn=pay'+(a?'&amount='+a:'')+(n?'&note='+encodeURIComponent(n):'')});
+  if(user('paypal'))m.push({n:'PayPal',h:'paypal.me/'+user('paypal'),u:'https://paypal.me/'+encodeURIComponent(user('paypal'))+(a?'/'+a:'')});
+  if(user('cash'))m.push({n:'Cash App',h:'$'+user('cash'),u:'https://cash.app/$'+encodeURIComponent(user('cash'))+(a?'/'+a:'')});
+  return m}
+function fit(c,t,max,size,w){do{c.font=w+' '+size+'px Inter,system-ui,sans-serif';size-=4}while(c.measureText(t).width>max&&size>24)}
+function qr(c,url,x,y,s){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),k=Math.floor(s/(n+8)),o=Math.floor((s-k*n)/2);c.fillStyle='#fff';c.fillRect(x,y,s,s);c.fillStyle='#000';for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))c.fillRect(x+o+j*k,y+o+r*k,k,k)}
+function draw(m){const W=1700,H=2200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.fillStyle='#173404';c.fillRect(0,0,W,520);c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#fff';fit(c,$('title').value.trim()||'Pay here',W-200,150,'800');c.fillText($('title').value.trim()||'Pay here',W/2,200);
+  const a=amt();c.fillStyle='#C0DD97';const line=a?'Scan to pay $'+a:'Scan to pay';fit(c,line,W-200,110,'700');c.fillText(line,W/2,375);
+  const z=$('zelle').value.trim(),n=m.length;
+  if(n){const s=n===1?1060:n===2?740:510,gap=n===1?0:n===2?70:35,x0=(W-(s*n+gap*(n-1)))/2,y=n===1?700:n===2?830:920;
+    m.forEach((p,i)=>{const x=x0+i*(s+gap),mid=x+s/2;c.fillStyle='#173404';fit(c,p.n,s,n===1?100:n===2?88:72,'800');c.fillText(p.n,mid,y-70);
+      qr(c,p.u,x,y,s);c.strokeStyle='#C0DD97';c.lineWidth=8;c.strokeRect(x,y,s,s);
+      c.fillStyle='#33422b';fit(c,p.h,s,n===1?64:n===2?52:44,'600');c.fillText(p.h,mid,y+s+60)})}
+  if(z){c.fillStyle='#173404';fit(c,'Zelle: '+z,W-200,n?64:110,'700');c.fillText('Zelle: '+z,W/2,n?1950:1200)}
+  c.fillStyle='#5b6b52';c.font='500 40px Inter,system-ui,sans-serif';c.fillText('Check the name before you send.',W/2,2050);
+  c.font='500 30px Inter,system-ui,sans-serif';c.fillText('Free sign from FlatDues: jordycannon.github.io/flatdues',W/2,2125);
+  return cv.toDataURL('image/png')}
+function build(){const m=methods(),ok=m.length>0||$('zelle').value.trim();$('sign').hidden=!ok;$('btns').hidden=!ok;$('hint').textContent=ok?'Your sign. Scan it to test before you print:':'Type at least one username above to make your sign.';if(ok){const d=draw(m);$('sign').src=d;$('printImg').src=d}
+  const a=Math.ceil(parseFloat($('amount').value)||0);$('useIt').href='./app.html?ref=qr-sign'+(a>0?'&amount='+a:'')}
+let t;const later=()=>{clearTimeout(t);t=setTimeout(build,150)};
+['title','amount','note','venmo','paypal','cash','zelle'].forEach(id=>$(id).addEventListener('input',later));
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{$('title').value=b.dataset.t;$('amount').value=b.dataset.a;$('note').value=b.dataset.n;build()});
+$('print').onclick=()=>window.print();
+$('save').onclick=()=>{const a=document.createElement('a');a.href=$('sign').src;a.download='payment-sign.png';document.body.appendChild(a);a.click();a.remove()};
+build();if(document.fonts)document.fonts.ready.then(build);
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
