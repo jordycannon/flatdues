@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Owes Who Calculator: Split Trip and Group Expenses Fairly | FlatDues</title>
+<meta name="description" content="Free who owes who calculator. Enter what each person paid on a trip, dinner, party or shared house and get the fewest payments to settle up, with Venmo pay links and a message to send. No signup.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/who-owes-who-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<style>
+.people{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.3fr 1fr 1fr 36px;gap:8px;align-items:center}
+.prow .x{background:none;border:none;color:var(--mut);font-size:22px;cursor:pointer;height:44px}
+.phead{display:grid;grid-template-columns:1.3fr 1fr 1fr 36px;gap:8px;font-size:13px;font-weight:600;color:var(--mut);margin-top:14px}
+.add{margin-top:12px;background:#fff;border:1px dashed var(--g4);color:var(--g8);padding:10px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.pay{list-style:none;margin:8px 0 4px}
+.pay li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid rgba(255,255,255,.15);font-size:16px}
+.pay li b{font-size:18px}
+.pay a{color:var(--g2);font-weight:700;font-size:14px}
+.even{color:var(--g2);font-size:16px;padding:8px 0}
+.bal{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px;font-variant-numeric:tabular-nums}
+.bal td{padding:5px 0;border-top:1px solid rgba(255,255,255,.12)}
+.bal td:nth-child(n+2){text-align:right}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+@media(max-width:560px){.prow,.phead{grid-template-columns:1fr 1fr 36px}.prow .vn{grid-column:1/3}.phead .vh{display:none}}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=who-owes-who">Open app →</a></nav>
+<h1>Who Owes Who Calculator</h1>
+<p class="sub">Back from a trip, a group dinner or a party where different people paid for different things? Type in what each person paid. You'll see who owes who, the fewest payments to settle up, and a message to send the group.</p>
+<div class="card">
+  <div class="presets" aria-label="Examples">
+    <button data-p="trip">🏖️ Trip</button>
+    <button data-p="dinner">🍕 Dinner</button>
+    <button data-p="house">🏠 Shared house</button>
+    <button data-p="party">🎉 Party</button>
+  </div>
+  <label for="what">What is it for?</label><input id="what" value="Beach trip" maxlength="60">
+  <div class="phead"><span>Name</span><span>They paid ($)</span><span class="vh">Venmo (optional)</span><span></span></div>
+  <div class="people" id="people"></div>
+  <button class="add" id="addP" type="button">+ Add person</button>
+  <p class="note">Put $0 for anyone who didn't pay for anything. Everyone listed splits the total equally.</p>
+  <div class="result" id="out">
+    <div class="small">To settle up</div>
+    <ul class="pay" id="pays"></ul>
+    <div class="small" id="detail" style="margin-top:12px"></div>
+    <table class="bal" id="bal"></table>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+    <button class="copy" id="copyShare" style="margin-left:6px">Copy link to this split</button>
+  </div>
+</div>
+<article class="guide">
+<h2>How it works</h2>
+<p>The calculator adds up everything everyone paid and divides it equally by the number of people. Each person's share is compared with what they actually paid. If you paid more than your share, people owe you. If you paid less, you owe the difference.</p>
+<p>Then it matches the people who owe with the people who are owed, biggest amounts first. That keeps the number of payments small, so instead of everyone paying everyone, most groups settle up in just a few transfers.</p>
+<h2>An example</h2>
+<div class="box"><pre>Sam paid $600 for the rental. Ana paid $180 for groceries.
+Lee paid $60 for gas. Kim paid nothing.
+Total: $840. Split 4 ways: $210 each.
+
+Kim pays Sam $210
+Lee pays Sam $150
+Ana pays Sam $30</pre></div>
+<p>Three payments and everyone has paid exactly $210.</p>
+<h2>Tips for settling up without awkwardness</h2>
+<ul>
+<li><b>Settle up soon.</b> It's easier to ask the day after the trip than a month later.</li>
+<li><b>Share the breakdown, not just the number.</b> When people can see what everyone paid, nobody wonders if the math is right. Use "Copy link to this split" so everyone can check it.</li>
+<li><b>Add Venmo usernames</b> for the people who are owed, so the message has tap-to-pay links with the amount filled in.</li>
+<li><b>Odd cents</b> are handed out one cent at a time, so the payments always add up exactly.</li>
+</ul>
+<h2>Collecting from the same group again and again?</h2>
+<p>If this is a team, a club or a group that chips in every month or every season, FlatDues gives everyone their own pay link with Venmo, PayPal, Cash App or Zelle and shows you who's paid at a glance, so you don't have to work it out in the group chat.</p>
+</article>
+<div class="cta">
+  <h3>Same group, every month? Stop chasing people 💸</h3>
+  <p>FlatDues gives each person their own pay page and shows you who's paid, so you don't have to scroll back through the group chat.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=who-owes-who">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./split-group-cost-calculator.html">Split a group cost<span>One bill, split evenly</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./dues-reminder.html">Reminder message generator<span>Ready-to-send reminder texts</span></a><a href="./payment-qr-code-generator.html">Payment QR code sign<span>Print a sign people scan to pay you</span></a><a href="./dues-calculator.html">Club dues calculator<span>What each member should pay</span></a><a href="./club-dues-guides.html">Dues guides by club type<span>Tennis, soccer, PTA and more</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=c=>{const n=c/100;return '$'+(c%100===0?Math.round(n).toLocaleString('en-US'):n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))};
+const PRE={
+ trip:['Beach trip',[['Sam',600,''],['Ana',180,''],['Lee',60,''],['Kim',0,'']]],
+ dinner:['Birthday dinner',[['Maya',214.5,''],['Jon',0,''],['Priya',38,''],['Chris',0,''],['Dee',0,'']]],
+ house:['House bills (December)',[['Alex',1650,''],['Jordan',95.4,''],['Taylor',0,'']]],
+ party:['Holiday party',[['Rosa',120,''],['Ben',45,''],['Ivy',30,''],['Omar',0,''],['Nell',0,''],['Tom',0,'']]]
+};
+function addRow(name,paid,vn){
+  const d=document.createElement('div');d.className='prow';
+  d.innerHTML='<input class="nm" maxlength="30" placeholder="Name" aria-label="Name"><input class="pd" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" aria-label="Amount paid"><input class="vn" maxlength="40" placeholder="Venmo username" aria-label="Venmo username"><button class="x" type="button" aria-label="Remove person">×</button>';
+  d.querySelector('.nm').value=name||'';d.querySelector('.pd').value=paid===''||paid==null?'':paid;d.querySelector('.vn').value=vn||'';
+  d.querySelector('.x').onclick=()=>{if($('people').children.length>2){d.remove();build()}};
+  d.querySelectorAll('input').forEach(i=>i.addEventListener('input',build));
+  $('people').appendChild(d);
+}
+function load(what,rows){$('what').value=what;$('people').replaceChildren();rows.forEach(r=>addRow(r[0],r[1],r[2]));build()}
+function read(){return [...$('people').children].map((d,i)=>({name:d.querySelector('.nm').value.trim()||('Person '+(i+1)),paid:Math.max(0,Math.round((parseFloat(d.querySelector('.pd').value)||0)*100)),vn:d.querySelector('.vn').value.trim().replace(/^@/,'')}))}
+function settle(ppl){
+  const n=ppl.length,total=ppl.reduce((s,p)=>s+p.paid,0),base=Math.floor(total/n);let rem=total-base*n;
+  // hand out leftover cents to whoever paid most, so no one pays more than a cent extra
+  const order=ppl.map((p,i)=>i).sort((a,b)=>ppl[b].paid-ppl[a].paid);
+  const share=ppl.map(()=>base);for(const i of order){if(rem<=0)break;share[i]++;rem--}
+  const bal=ppl.map((p,i)=>p.paid-share[i]);
+  const cr=[],db=[];bal.forEach((b,i)=>{if(b>0)cr.push([i,b]);else if(b<0)db.push([i,-b])});
+  cr.sort((a,b)=>b[1]-a[1]);db.sort((a,b)=>b[1]-a[1]);
+  const pays=[];let c=0,d=0;
+  while(c<cr.length&&d<db.length){const amt=Math.min(cr[c][1],db[d][1]);pays.push({from:db[d][0],to:cr[c][0],amt});cr[c][1]-=amt;db[d][1]-=amt;if(!cr[c][1])c++;if(!db[d][1])d++}
+  return {total,share,bal,pays};
+}
+function build(){
+  const ppl=read(),what=$('what').value.trim()||'Group expenses',r=settle(ppl);
+  const ul=$('pays');ul.replaceChildren();const lines=[];
+  const shareTxt=Math.min(...r.share)===Math.max(...r.share)?money(r.share[0]):money(Math.min(...r.share))+' to '+money(Math.max(...r.share));
+  if(r.total===0){const li=document.createElement('li');li.className='even';li.textContent='Type in what each person paid.';ul.appendChild(li)}
+  else if(!r.pays.length){const li=document.createElement('li');li.className='even';li.textContent='Everyone is even. Nobody owes anything 🎉';ul.appendChild(li)}
+  r.pays.forEach(p=>{
+    const li=document.createElement('li'),s=document.createElement('span'),to=ppl[p.to];
+    s.innerHTML='';s.append(ppl[p.from].name+' pays '+to.name+' ');const b=document.createElement('b');b.textContent=money(p.amt);s.appendChild(b);li.appendChild(s);
+    let url='';if(to.vn){url='https://venmo.com/'+encodeURIComponent(to.vn)+'?txn=pay&amount='+(p.amt/100).toFixed(2)+'&note='+encodeURIComponent(what);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Venmo link →';li.appendChild(a)}
+    ul.appendChild(li);lines.push('• '+ppl[p.from].name+' pays '+to.name+' '+money(p.amt)+(url?' → '+url:''));
+  });
+  $('detail').textContent=money(r.total)+' total, split '+ppl.length+' ways = '+shareTxt+' each';
+  const t=$('bal');t.replaceChildren();
+  const hr=document.createElement('tr');['','Paid','Share','Balance'].forEach(x=>{const td=document.createElement('td');td.textContent=x;td.style.color='var(--g2)';hr.appendChild(td)});t.appendChild(hr);
+  ppl.forEach((p,i)=>{const tr=document.createElement('tr');const b=r.bal[i];[p.name,money(p.paid),money(r.share[i]),(b>0?'+':b<0?'−':'')+money(Math.abs(b))].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td)});t.appendChild(tr)});
+  $('msg').textContent=r.total===0?'':(what+': '+money(r.total)+' total, '+shareTxt+' each.\n'+(lines.length?'To settle up:\n'+lines.join('\n'):'Everyone is even!')+(lines.length?'\nThanks everyone!':''));
+  const u=$('useIt'),each=Math.ceil(Math.max(...r.share)/100);u.href='./app.html?ref=who-owes-who'+(each>0?'&amount='+each:'')+'&club='+encodeURIComponent(what);u.textContent=each>0?'Collect $'+each+' from everyone with FlatDues →':'Try FlatDues →';
+  try{history.replaceState(null,'','#'+enc(what,ppl))}catch(e){}
+}
+function enc(what,ppl){return 's='+encodeURIComponent(JSON.stringify([what,ppl.map(p=>[p.name,p.paid/100,p.vn])]))}
+function copy(btn,text){return async()=>{const o=btn.textContent;try{await navigator.clipboard.writeText(text());btn.textContent='Copied ✓'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}}
+$('copyMsg').onclick=copy($('copyMsg'),()=>$('msg').textContent);
+$('copyShare').onclick=copy($('copyShare'),()=>location.href);
+$('addP').onclick=()=>{if($('people').children.length<30){addRow('','','');build()}};
+$('what').addEventListener('input',build);
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];load(p[0],p[1])});
+let started=false;
+try{const h=new URLSearchParams(location.hash.slice(1)).get('s');if(h){const v=JSON.parse(h);if(Array.isArray(v)&&Array.isArray(v[1])&&v[1].length>=2){load(String(v[0]).slice(0,60),v[1].slice(0,30).map(r=>[String(r[0]||'').slice(0,30),Number(r[1])||0,String(r[2]||'').slice(0,40)]));started=true}}}catch(e){}
+if(!started)load(PRE.trip[0],PRE.trip[1]);
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
