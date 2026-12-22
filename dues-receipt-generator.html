@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Dues Receipt Generator: Make a Membership Dues Receipt | FlatDues</title>
+<meta name="description" content="Free dues receipt generator for clubs and teams: enter who paid, how much and how, then print it, save it as a PDF or copy a receipt message to text or email. No signup.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/dues-receipt-generator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.drop td:first-child{color:var(--g2);width:38%}
+.ok{margin-top:12px;font-size:15px;font-weight:600}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+<style>
+.rcpt{background:#fff;color:var(--g9);border-radius:14px;padding:22px 20px;margin-top:6px;font-variant-numeric:tabular-nums}
+.rcpt .top{border-bottom:2px solid var(--g1);padding-bottom:12px;margin-bottom:12px}
+.rcpt .club{font-size:20px;font-weight:800;line-height:1.2}
+.rcpt .tag{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--g6);text-transform:uppercase}
+.rcpt .no{font-size:13px;color:var(--mut);margin-top:4px}
+.rcpt .amt{font-size:38px;font-weight:800;margin:4px 0 2px}
+.rcpt .paid{display:inline-block;background:var(--g1);color:var(--g6);font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;letter-spacing:.06em}
+.rcpt table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+.rcpt td{padding:7px 0;border-top:1px solid #eef2ea;vertical-align:top}
+.rcpt td:first-child{color:var(--mut);width:40%}
+.rcpt td:last-child{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.rcpt .thanks{margin-top:14px;font-size:14px;color:#33422b}
+.rcpt .made{margin-top:12px;font-size:11px;color:#8a9a80}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts .copy{margin-top:0}
+.copy.ghost{background:transparent;color:#fff;border:1px solid var(--g2)}
+@media print{body{background:#fff}body *{visibility:hidden}#rcpt,#rcpt *{visibility:visible}#rcpt{position:absolute;left:0;top:0;width:100%;max-width:560px;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=dues-receipt-generator">Open app →</a></nav>
+<h1>Free Dues Receipt Generator</h1>
+<p class="sub">Someone paid their dues and wants proof? Fill in who paid, how much and how. You get a clean receipt to print or save as a PDF, plus a receipt message you can text or email.</p>
+<div class="card">
+  <div class="presets" aria-label="Examples">
+    <button data-c="Eastside Book Club" data-m="Maria Lopez" data-a="40" data-f="2027 yearly dues" data-v="Venmo">📚 Book club</button>
+    <button data-c="Riverside U12 Soccer" data-m="Sam Patel (for Ava)" data-a="185" data-f="Spring season team fee" data-v="Zelle">⚽ Team fee</button>
+    <button data-c="Oak Hills Neighborhood Association" data-m="The Nguyen household" data-a="50" data-f="2027 household dues" data-v="Check">🏡 Neighborhood</button>
+    <button data-c="Delta Chapter" data-m="Jordan Reed" data-a="150" data-f="Spring semester dues, payment 2 of 4" data-v="PayPal">🏛️ Payment plan</button>
+  </div>
+  <div class="row">
+    <div><label for="club">Club or team name</label><input id="club" value="Eastside Book Club" maxlength="70"></div>
+    <div><label for="mem">Paid by</label><input id="mem" value="Maria Lopez" maxlength="70"></div>
+  </div>
+  <div class="row">
+    <div><label for="amt">Amount paid ($)</label><input id="amt" type="number" min="0" step="0.01" value="40" inputmode="decimal"></div>
+    <div><label for="via">Paid with</label><select id="via"><option>Venmo</option><option>PayPal</option><option>Cash App</option><option>Zelle</option><option>Cash</option><option>Check</option><option>Card</option><option>Bank transfer</option></select></div>
+  </div>
+  <label for="for">What it was for</label><input id="for" value="2027 yearly dues" maxlength="90">
+  <div class="row">
+    <div><label for="date">Date paid</label><input id="date" type="date"></div>
+    <div><label for="by">Received by (optional)</label><input id="by" placeholder="e.g. Chris, treasurer" maxlength="60"></div>
+  </div>
+  <div class="row">
+    <div><label for="left">Still owes ($, 0 if paid in full)</label><input id="left" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+    <div><label for="ref">Check or transaction # (optional)</label><input id="ref" maxlength="40"></div>
+  </div>
+  <div class="result">
+    <div class="small">Your receipt</div>
+    <div class="rcpt" id="rcpt">
+      <div class="top"><div class="tag">Payment receipt</div><div class="club" id="rClub"></div><div class="no" id="rNo"></div></div>
+      <div class="amt" id="rAmt"></div><span class="paid" id="rPaid"></span>
+      <table id="rTable"></table>
+      <div class="thanks" id="rThanks"></div>
+      <div class="made">Receipt made free with FlatDues · jordycannon.github.io/flatdues</div>
+    </div>
+    <div class="acts"><button class="copy" id="print">Print or save as PDF</button><button class="copy ghost" id="copyMsg">Copy as text</button></div>
+    <div class="small" style="margin-top:18px">Receipt message to text or email</div>
+    <div id="msg"></div>
+  </div>
+</div>
+<article class="guide">
+<h2>When a club should give receipts</h2>
+<p>Most small clubs don't send a receipt for every payment, and that's fine. Receipts help most when:</p>
+<ul>
+<li><b>Someone paid in cash or by check.</b> There's no app history, so the receipt is the only record for both of you.</li>
+<li><b>A parent or employer is paying you back.</b> Some workplaces and families want a receipt before they reimburse a team fee.</li>
+<li><b>The payment is part of a plan.</b> "Payment 2 of 4, $300 left" stops arguments about what's still owed.</li>
+<li><b>The treasurer is changing.</b> Receipts make the handoff easy, because the new treasurer can see who paid what.</li>
+</ul>
+<h2>What to put on a dues receipt</h2>
+<ul>
+<li>The club's name and who paid</li>
+<li>The amount and the date</li>
+<li>What it was for (season, year or event), so it isn't confused with a different payment</li>
+<li>How it was paid, and a check or transaction number if there is one</li>
+<li>Who received it, and anything still owed</li>
+</ul>
+<p>Each receipt gets a number made from the date and the payer's initials, so you can match it to your list later. Keep your own copy: print to PDF and save it in one folder, or note the receipt number in the <a href="./dues-tracker-template.html">free dues tracker template</a>.</p>
+<h2>A note on taxes</h2>
+<p>This is a simple record of payment. Dues to most social clubs, teams and hobby groups usually aren't tax-deductible, and a receipt doesn't change that. If your group is a registered charity and someone asks for a donation receipt for their taxes, the rules are different, so check with your group's accountant or your country's tax office for what that receipt needs to say.</p>
+<h2>Skip writing receipts one by one</h2>
+<p>Writing receipts by hand gets old fast for a whole roster. FlatDues tracks who paid, how much and when, and you can send a member a thank-you receipt in one tap. For the rest of the job, see <a href="./how-to-collect-club-dues.html">how to collect club dues without chasing anyone</a>.</p>
+</article>
+<div class="cta">
+  <h3>Let FlatDues keep the receipts for you 💸</h3>
+  <p>FlatDues gives every member their own pay page (Venmo, PayPal, Cash App or Zelle), shows who's paid at a glance, and sends a thank-you receipt to anyone who paid in one tap.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=dues-receipt-generator">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./dues-tracker-template.html">Free dues tracker template<span>Spreadsheet for Google Sheets or Excel</span></a><a href="./treasurer-report-generator.html">Treasurer report generator<span>A clean money report for meetings</span></a><a href="./dues-reminder.html">Dues reminder generator<span>Ready-to-send reminder texts</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./payment-plan-maker.html">Payment plan maker<span>Split big dues into dated payments</span></a><a href="./dues-calculator.html">Club dues calculator<span>Work out what each member should pay</span></a><a href="./club-dues-guides.html">Dues guides by club type<span>Soccer, PTA, book club and more</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const parse=v=>{if(!v)return null;const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const long=d=>MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
+const initials=s=>(s.match(/[A-Za-z]+/g)||['X']).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+function build(){
+  const club=$('club').value.trim()||'Our club',mem=$('mem').value.trim()||'Member',what=$('for').value.trim()||'Dues';
+  const amt=Math.max(0,parseFloat($('amt').value)||0),left=Math.max(0,parseFloat($('left').value)||0);
+  const via=$('via').value,by=$('by').value.trim(),ref=$('ref').value.trim();
+  const d=parse($('date').value)||new Date();
+  const no='R-'+iso(d).replace(/-/g,'')+'-'+initials(mem);
+  $('rClub').textContent=club;$('rNo').textContent='No. '+no;
+  $('rAmt').textContent=money(amt);
+  $('rPaid').textContent=left>0?'PART PAID':'PAID IN FULL';
+  const rows=[['Paid by',mem],['For',what],['Date paid',long(d)],['Paid with',via]];
+  if(ref)rows.push([via==='Check'?'Check #':'Transaction #',ref]);
+  if(by)rows.push(['Received by',by]);
+  rows.push(['Still owes',left>0?money(left):'$0']);
+  const t=$('rTable');t.replaceChildren();
+  rows.forEach(r=>{const tr=document.createElement('tr');r.forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td)});t.appendChild(tr)});
+  $('rThanks').textContent=left>0?'Thank you! '+money(left)+' is still due for '+what.toLowerCase()+'.':'Thank you! You\u2019re all paid up.';
+  const lines=['Receipt from '+club,'Receipt no. '+no,'','Paid by: '+mem,'Amount: '+money(amt),'For: '+what,'Date paid: '+long(d),'Paid with: '+via+(ref?' (#'+ref+')':'')];
+  if(by)lines.push('Received by: '+by);
+  lines.push(left>0?'Still owes: '+money(left):'Paid in full ✅','','Thanks for paying!');
+  $('msg').textContent=lines.join('\n');
+  $('useIt').href='./app.html?ref=dues-receipt-generator&club='+encodeURIComponent(club)+(amt>0?'&amount='+amt:'');
+}
+$('copyMsg').onclick=async()=>{const b=$('copyMsg'),o=b.textContent;try{await navigator.clipboard.writeText($('msg').textContent);b.textContent='Copied ✓'}catch(e){b.textContent='Select the text below'}setTimeout(()=>b.textContent=o,1600)};
+$('print').onclick=()=>window.print();
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const d=b.dataset;$('club').value=d.c;$('mem').value=d.m;$('amt').value=d.a;$('for').value=d.f;$('via').value=d.v;$('left').value=d.f.includes('2 of 4')?'300':'0';$('ref').value='';$('by').value='';build()});
+$('date').value=iso(new Date());
+['club','mem','amt','via','for','date','by','left','ref'].forEach(id=>$(id).addEventListener('input',build));
+build();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
