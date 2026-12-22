@@ -253,6 +253,19 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
   <div style="text-align:center;margin-top:10px"><button class="linkbtn" id="rmClose">Close</button></div>
 </dialog>
 
+<dialog id="rcDlg">
+  <h2 id="rcName"></h2>
+  <p class="mut" id="rcSub" style="margin-bottom:10px">A thank-you receipt so they know you got it. Edit the message if you like.</p>
+  <textarea id="rcText" aria-label="Receipt message" style="min-height:250px"></textarea>
+  <div class="opts">
+    <button class="btn hide" id="rcShare">Send (text, WhatsApp…)</button>
+    <a class="btn ghost" id="rcSms" href="#">Text message</a>
+    <a class="btn ghost hide" id="rcMail" href="#">Email</a>
+    <button class="btn ghost" id="rcCopy">Copy receipt</button>
+  </div>
+  <div style="text-align:center;margin-top:10px"><button class="linkbtn" id="rcClose">Close</button></div>
+</dialog>
+
 <dialog id="raDlg">
   <h2 id="raTitle"></h2>
   <p class="mut" style="margin-bottom:12px">Post one message in your group chat, or send each person their own.</p>
@@ -354,7 +367,7 @@ function custom(m,c=col()){return Number(S(m,c).amt)>0}
 function got(m,c=col()){const s=status(m,c),d=due(m,c);return s==='paid'?d:s==='part'?Math.min(S(m,c).part,d):0}
 function left(m,c=col()){return status(m,c)==='waived'?0:Math.max(due(m,c)-got(m,c),0)}
 function isOpen(m,c=col()){const s=status(m,c);return s==='owes'||s==='part'}
-function setStatus(m,s,part){const x=S(m);x.paid=s==='paid';x.waived=s==='waived';x.part=s==='part'?part:0}
+function setStatus(m,s,part){const x=S(m);if(s==='paid'&&!x.paid)x.pd=Date.now();if(s!=='paid'){delete x.pd;delete x.rc}x.paid=s==='paid';x.waived=s==='waived';x.part=s==='part'?part:0}
 
 // Pay in parts
 function nParts(c=col()){return c.inst&&c.inst.length>1?c.inst.length:1}
@@ -484,10 +497,11 @@ function render(){
     const partBit=np?`${np.label}: ${money(np.amt)} ${dateWords(np.date)}`:'';
     const oth=o?owedCols(m).filter(c=>c.id!==col().id):[];
     const othBit=oth.length?`Also owes ${money(oth.reduce((a,c)=>a+askNow(m,c),0))} for ${oth.length===1?esc(oth[0].name):oth.length+' other collections'}`:'';
-    const sub=[partBit,othBit,m.email?esc(m.email):'',o&&rem?'Reminded '+fmtStamp(rem):''].filter(Boolean).join(' · ');
+    const rc=S(m).rc;
+    const sub=[partBit,othBit,m.email?esc(m.email):'',o&&rem?'Reminded '+fmtStamp(rem):'',s==='paid'&&rc?'Receipt sent '+fmtStamp(rc):''].filter(Boolean).join(' · ');
     const acts=selMode
       ?`<span class="pill ${s}">${pillText(m)}</span><input type="checkbox" class="tick" data-sel="${i}" ${sel.has(i)?'checked':''} aria-label="Select ${esc(m.name)}">`
-      :`${o?`<button class="btn small" data-rem="${i}">Remind</button><button class="btn ghost small" data-copy="${i}">Copy link</button>`:''}
+      :`${o?`<button class="btn small" data-rem="${i}">Remind</button><button class="btn ghost small" data-copy="${i}">Copy link</button>`:''}${s==='paid'?`<button class="btn ghost small" data-rcpt="${i}">${rc?'Receipt ✓':'Receipt'}</button>`:''}
         <button class="pill ${s}" data-status="${i}" aria-label="Change status for ${esc(m.name)}">${pillText(m)}</button>
         <button class="x" data-del="${i}" aria-label="Remove ${esc(m.name)}">×</button>`;
     return `
@@ -507,7 +521,7 @@ function render(){
 
 function openDlg(id){const d=$(id);if(d.showModal)d.showModal();else d.setAttribute('open','')}
 function closeDlg(id){const d=$(id);if(d.close)d.close();else d.removeAttribute('open')}
-['stDlg','rmDlg','raDlg','colDlg'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))closeDlg(id)}));
+['stDlg','rmDlg','rcDlg','raDlg','colDlg'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))closeDlg(id)}));
 
 // Status picker
 let stIdx=null;
@@ -622,6 +636,32 @@ $('rmSms').onclick=()=>{const m=rmM();if(!m)return;$('rmSms').href=smsHref($('rm
 $('rmMail').onclick=()=>{const m=rmM();if(!m)return;$('rmMail').href=mailHref(m,$('rmText').value);markReminded(m)};
 $('rmCopy').onclick=()=>{const m=rmM();if(!m)return;copyText($('rmText').value,'Message copied. Paste it in a text or chat.');markReminded(m)};
 $('rmClose').onclick=()=>closeDlg('rmDlg');
+
+// Receipts: a thank-you note for members who paid, so they know the treasurer got it
+const SITE='https://jordycannon.github.io/flatdues/';
+function receiptMsg(m,c=col()){
+  const x=S(m),first=m.name.trim().split(/\s+/)[0];
+  const lines=[`✅ Receipt from ${club.name}`,'',`Thanks, ${first}! We got your payment.`,'',`For: ${c.name}`,`Amount: ${money(due(m,c))}`];
+  if(x.pd)lines.push('Date paid: '+new Date(x.pd).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}));
+  lines.push('Status: Paid in full','',`Club dues tracked with FlatDues: ${SITE}`);
+  return lines.join('\n');
+}
+let rcIdx=null;
+function rcM(){return rcIdx==null?null:club.members[rcIdx]}
+function openReceipt(i){
+  rcIdx=i;const m=club.members[i];
+  $('rcName').textContent='Receipt for '+m.name;
+  $('rcText').value=receiptMsg(m);$('rcText').scrollTop=0;
+  $('rcShare').classList.toggle('hide',!navigator.share);
+  $('rcMail').classList.toggle('hide',!m.email);
+  openDlg('rcDlg');
+}
+function markReceipt(m){S(m).rc=Date.now();save();render()}
+$('rcShare').onclick=()=>{const m=rcM();if(!m)return;navigator.share({text:$('rcText').value}).then(()=>{markReceipt(m);closeDlg('rcDlg')},()=>{})};
+$('rcSms').onclick=()=>{const m=rcM();if(!m)return;$('rcSms').href=smsHref($('rcText').value);markReceipt(m)};
+$('rcMail').onclick=()=>{const m=rcM();if(!m)return;$('rcMail').href=`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Receipt: '+col().name+' for '+club.name)}&body=${encodeURIComponent($('rcText').value)}`;markReceipt(m)};
+$('rcCopy').onclick=()=>{const m=rcM();if(!m)return;copyText($('rcText').value,'Receipt copied. Paste it in a text or chat.');markReceipt(m)};
+$('rcClose').onclick=()=>closeDlg('rcDlg');
 
 function openRemindAll(){
   const open=club.members.map((m,i)=>({m,i})).filter(x=>isOpen(x.m));
@@ -739,6 +779,7 @@ $('list').onclick=e=>{
   if(t.dataset.del!=null){const m=club.members[t.dataset.del];if(confirm('Remove '+m.name+'?')){club.members.splice(t.dataset.del,1);save();render();}}
   if(t.dataset.copy!=null){const m=club.members[t.dataset.copy];copyText(linkFor(m),useAll(m)?'Link for everything they owe copied':'Pay link copied')};
   if(t.dataset.rem!=null)openRemind(+t.dataset.rem);
+  if(t.dataset.rcpt!=null)openReceipt(+t.dataset.rcpt);
 };
 
 function addMember(){
