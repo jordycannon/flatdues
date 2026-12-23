@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rent Split Calculator: Split Rent by Room Size, Bathroom and Couples | FlatDues</title>
+<meta name="description" content="Free rent split calculator for roommates: split rent fairly by room size, private bathroom and couples, add utilities, and get each person's monthly share, a comparison with an even split, and a message to send.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/rent-split-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<style>
+.people{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.3fr .9fr .8fr .7fr 30px;gap:6px;align-items:center}
+.prow input,.prow select{padding:11px 8px}
+.prow label.bath{margin:0;display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;height:44px;border:1px solid #d5dfcb;border-radius:10px;background:#fff;cursor:pointer}
+.prow label.bath input{width:auto;padding:0}
+.prow .x{background:none;border:none;color:var(--mut);font-size:22px;cursor:pointer;height:44px}
+.phead{display:grid;grid-template-columns:1.3fr .9fr .8fr .7fr 30px;gap:8px;font-size:13px;font-weight:600;color:var(--mut);margin-top:14px}
+.add{margin-top:12px;background:#fff;border:1px dashed var(--g4);color:var(--g8);padding:10px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.pay{list-style:none;margin:8px 0 4px}
+.pay li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid rgba(255,255,255,.15);font-size:16px}
+.pay li b{font-size:18px}
+.pay a{color:var(--g2);font-weight:700;font-size:14px}
+.even{color:var(--g2);font-size:16px;padding:8px 0}
+.bal{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px;font-variant-numeric:tabular-nums}
+.bal td{padding:5px 0;border-top:1px solid rgba(255,255,255,.12)}
+.bal td:nth-child(n+2){text-align:right}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+@media(max-width:560px){.prow,.phead{grid-template-columns:1.5fr 1fr .85fr .7fr 24px;gap:5px}.prow input,.prow select{padding:11px 6px;font-size:15px}.prow label.bath span{display:none}.phead{font-size:12px}}
+</style>
+
+<style>.res td:nth-child(2){text-align:right}.res td:nth-child(3){text-align:right;font-weight:700}.res td{padding:7px 0 7px 10px;border-top:1px solid rgba(255,255,255,.15)}.res td:first-child{padding-left:0}.res{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px;font-variant-numeric:tabular-nums}.note{font-size:13px;color:var(--mut);margin-top:8px}</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=rent-split">Open app →</a></nav>
+<h1>Rent Split Calculator</h1>
+<p class="sub">Roommates with different-sized rooms? Type in the rent and each room's size. You'll get a fair monthly share for everyone, counting private bathrooms and couples, plus a message to send.</p>
+<div class="card">
+  <div class="presets" aria-label="Examples">
+    <button data-p="three">🏠 3 rooms</button>
+    <button data-p="two">💑 Couple + 1</button>
+    <button data-p="four">🏘️ 4 rooms</button>
+  </div>
+  <div class="row">
+    <div><label for="rent">Monthly rent ($)</label><input id="rent" type="number" min="0" step="0.01" inputmode="decimal"></div>
+    <div><label for="util">Utilities and internet ($/month, optional)</label><input id="util" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+  </div>
+  <div class="row">
+    <div><label for="shared">Part of rent for shared space</label><select id="shared"><option value="0">None (rooms only)</option><option value="0.25">25%</option><option value="0.4" selected>40% (typical)</option><option value="0.5">50%</option><option value="1">100% (split evenly)</option></select></div>
+    <div><label for="bath">A private bathroom counts as</label><select id="bath"><option value="0">No extra</option><option value="0.1">+10% room size</option><option value="0.2" selected>+20% room size</option><option value="0.3">+30% room size</option></select></div>
+  </div>
+  <div class="phead"><span>Room</span><span>Sq ft</span><span>People</span><span>Own bath</span><span></span></div>
+  <div class="people" id="rooms"></div>
+  <button class="add" id="addR" type="button">+ Add room</button>
+  <p class="note">No tape measure? A rough guess is fine (small room 100, medium 130, big 170). Only how the rooms compare matters.</p>
+  <div class="result" id="out">
+    <div class="small">Each person pays per month</div>
+    <table class="res" id="res"></table>
+    <div class="small" id="detail" style="margin-top:12px"></div>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+    <button class="copy" id="copyShare">Copy link to this split</button>
+  </div>
+</div>
+<article class="guide">
+<h2>How the split works</h2>
+<p>Rent pays for two things: your own bedroom, and the kitchen, living room and hallways that everyone uses. So the calculator splits rent in two parts:</p>
+<ol>
+<li><b>Shared space</b> (40% of rent by default) is split evenly by person. Everyone uses the kitchen the same amount, whatever their room size.</li>
+<li><b>Bedrooms</b> (the rest) are split by room size. A room twice as big pays twice as much of this part. A private bathroom makes the room count as a bit bigger.</li>
+</ol>
+<p>Utilities and internet are split evenly by person, since everyone uses them. If a couple shares a room, they split that room's bedroom cost and each pay their own share of the shared space and utilities.</p>
+<h2>Example: 3 roommates, $2,400 rent</h2>
+<div class="box">Rooms: 200 sq ft with its own bathroom, 150 sq ft, 110 sq ft · Utilities $180<br><br>Shared space (40%): $960 ÷ 3 = $320 each<br>Bedrooms (60%): $1,440 split by size (the big room counts as 240 with its bathroom)<br>&nbsp;&nbsp;Big room: $1,440 × 240/500 = $691.20<br>&nbsp;&nbsp;Middle room: $1,440 × 150/500 = $432<br>&nbsp;&nbsp;Small room: $1,440 × 110/500 = $316.80<br>Utilities: $180 ÷ 3 = $60 each<br><br><b>Big room: $1,071.20 · Middle: $812 · Small: $696.80</b><br>Even split would be $860 each. Check: $1,071.20 + $812 + $696.80 = $2,580 ✓</div>
+<h2>Which percentage should we pick?</h2>
+<ul>
+<li><b>40%</b> works for most apartments where the living room and kitchen are a big part of the place.</li>
+<li><b>25%</b> fits when the bedrooms are most of the space and the shared area is small.</li>
+<li><b>50% or more</b> fits when the rooms are close in size, or the group mostly hangs out together.</li>
+<li>There's no single right number. Pick one together <b>before</b> anyone chooses a room, and the split will feel fair to everyone.</li>
+</ul>
+<h2>Other things roommates adjust for</h2>
+<ul>
+<li><b>Parking spot, balcony or walk-in closet</b>: either bump that room's size up a little, or have that person pay a set extra amount each month.</li>
+<li><b>Someone works from home all day</b>: some groups have them pay a bit more of utilities. Agree on a flat amount so it doesn't change every month.</li>
+<li><b>Moving in mid-month</b>: work out the full monthly share here, then charge only for the days they lived there.</li>
+</ul>
+<h2>Collecting it every month</h2>
+<p>Usually one person pays the landlord and everyone else pays them. Send everyone their amount once, pick a due date a few days before rent is due, and keep a list of who has paid. That way the person on the lease is never covering for anyone.</p>
+</article>
+<div class="cta">
+  <h3>Collecting rent from roommates every month? 🏠</h3>
+  <p>FlatDues gives each roommate their own pay link (Venmo, PayPal, Cash App or Zelle) with their exact amount, sends the reminder for you, and shows who's paid at a glance.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=rent-split">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./who-owes-who-calculator.html">Who owes who calculator<span>Settle up shared bills in the fewest payments</span></a><a href="./split-group-cost-calculator.html">Split a group cost calculator<span>Courts, fields, cabins and gifts</span></a><a href="./how-to-split-a-cabin-rental.html">How to split a cabin rental<span>Evenly, by nights or by room</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./dues-reminder.html">Reminder generator<span>Friendly ready-to-send reminder texts</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=c=>{const n=c/100;return '$'+(c%100===0?Math.round(n).toLocaleString('en-US'):n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))};
+const PRE={
+ three:[2400,180,[['Big room',200,1,1],['Middle',150,1,0],['Small',110,1,0]]],
+ two:[1900,140,[['Main bedroom',180,2,1],['Second bedroom',130,1,0]]],
+ four:[3600,240,[['Room 1',190,1,1],['Room 2',160,1,0],['Room 3',140,1,0],['Room 4',120,1,0]]]
+};
+function addRow(name,size,ppl,bath){
+  const d=document.createElement('div');d.className='prow';
+  d.innerHTML='<input class="nm" maxlength="30" placeholder="Room" aria-label="Room name"><input class="sz" type="number" min="1" step="1" inputmode="numeric" placeholder="120" aria-label="Room size"><select class="pp" aria-label="People in room"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select><label class="bath"><input class="bt" type="checkbox" aria-label="Own bathroom"><span> Yes</span></label><button class="x" type="button" aria-label="Remove room">×</button>';
+  d.querySelector('.nm').value=name||'';d.querySelector('.sz').value=size||'';d.querySelector('.pp').value=String(ppl||1);d.querySelector('.bt').checked=!!bath;
+  d.querySelector('.x').onclick=()=>{if($('rooms').children.length>2){d.remove();build()}};
+  d.querySelectorAll('input,select').forEach(i=>i.addEventListener(i.type==='checkbox'||i.tagName==='SELECT'?'change':'input',build));
+  $('rooms').appendChild(d);
+}
+function load(rent,util,rows){$('rent').value=rent;$('util').value=util||'';$('rooms').replaceChildren();rows.forEach(r=>addRow(r[0],r[1],r[2],r[3]));build()}
+function read(){return [...$('rooms').children].map((d,i)=>({name:d.querySelector('.nm').value.trim()||('Room '+(i+1)),size:Math.max(0,parseFloat(d.querySelector('.sz').value)||0),ppl:Math.min(3,Math.max(1,parseInt(d.querySelector('.pp').value)||1)),bath:d.querySelector('.bt').checked}))}
+function calc(rooms,rentC,utilC,sharedPct,bathPct){
+  const P=rooms.reduce((s,r)=>s+r.ppl,0);
+  const w=rooms.map(r=>r.size*(1+(r.bath?bathPct:0)));const W=w.reduce((a,b)=>a+b,0);
+  // if no sizes yet, treat every room as equal
+  const ws=W>0?w:rooms.map(()=>1),WS=W>0?W:rooms.length;
+  const pool=rentC*(1-sharedPct),sharedEach=rentC*sharedPct/P,utilEach=utilC/P;
+  // exact (fractional cents) amount per person, then round so it adds up exactly
+  const per=[];rooms.forEach((r,i)=>{const each=pool*ws[i]/WS/r.ppl+sharedEach+utilEach;for(let k=0;k<r.ppl;k++)per.push({room:i,v:each})});
+  const total=rentC+utilC;let fl=per.map(p=>Math.floor(p.v+1e-9));let rem=total-fl.reduce((a,b)=>a+b,0);
+  per.map((p,i)=>[i,p.v-Math.floor(p.v+1e-9)]).sort((a,b)=>b[1]-a[1]).forEach(([i])=>{if(rem>0){fl[i]++;rem--}});
+  const roomEach=rooms.map(()=>[]);per.forEach((p,i)=>roomEach[p.room].push(fl[i]));
+  return {P,total,roomEach,even:total/P};
+}
+function build(){
+  const rooms=read(),rentC=Math.round(Math.max(0,parseFloat($('rent').value)||0)*100),utilC=Math.round(Math.max(0,parseFloat($('util').value)||0)*100);
+  const sp=parseFloat($('shared').value),bp=parseFloat($('bath').value),r=calc(rooms,rentC,utilC,sp,bp);
+  const t=$('res');t.replaceChildren();const lines=[];
+  const hr=document.createElement('tr');['Room','Room total','Each'].forEach(x=>{const td=document.createElement('td');td.textContent=x;td.style.color='var(--g2)';hr.appendChild(td)});t.appendChild(hr);
+  rooms.forEach((rm,i)=>{const e=r.roomEach[i],tot=e.reduce((a,b)=>a+b,0),mn=Math.min(...e),mx=Math.max(...e);const each=mn===mx?money(mn):money(mn)+'–'+money(mx);
+    const tr=document.createElement('tr');[rm.name+(rm.ppl>1?' ('+rm.ppl+' people)':''),money(tot),each].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td)});t.appendChild(tr);
+    lines.push('• '+rm.name+': '+(rm.ppl>1?each+' each ('+money(tot)+' for the room)':each));});
+  $('detail').textContent=money(r.total)+' a month in total'+(utilC?' (rent + utilities)':'')+'. An even split would be '+money(Math.round(r.even))+' each.';
+  $('msg').textContent=r.total===0?'':('Here\u2019s our rent split ('+money(rentC)+' rent'+(utilC?' + '+money(utilC)+' utilities':'')+'):\n'+lines.join('\n')+'\nPlease pay by the 28th so rent goes out on time. Thanks!');
+  let mx=0;r.roomEach.forEach(e=>e.forEach(v=>{if(v>mx)mx=v}));const u=$('useIt'),each=Math.ceil(mx/100);
+  u.href='./app.html?ref=rent-split'+(each>0?'&amount='+each:'')+'&club='+encodeURIComponent('Rent');u.textContent=each>0?'Collect rent from roommates with FlatDues \u2192':'Try FlatDues \u2192';
+  try{history.replaceState(null,'','#s='+encodeURIComponent(JSON.stringify([rentC/100,utilC/100,sp,bp,rooms.map(x=>[x.name,x.size,x.ppl,x.bath?1:0])])))}catch(e){}
+}
+function copy(btn,text){return async()=>{const o=btn.textContent;try{await navigator.clipboard.writeText(text());btn.textContent='Copied \u2713'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}}
+$('copyMsg').onclick=copy($('copyMsg'),()=>$('msg').textContent);
+$('copyShare').onclick=copy($('copyShare'),()=>location.href);
+$('addR').onclick=()=>{if($('rooms').children.length<10){addRow('','',1,0);build()}};
+['rent','util'].forEach(id=>$(id).addEventListener('input',build));['shared','bath'].forEach(id=>$(id).addEventListener('change',build));
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];$('shared').value='0.4';$('bath').value='0.2';load(p[0],p[1],p[2])});
+let started=false;
+try{const h=new URLSearchParams(location.hash.slice(1)).get('s');if(h){const v=JSON.parse(h);if(Array.isArray(v)&&Array.isArray(v[4])&&v[4].length>=2){const okS=['0','0.25','0.4','0.5','1'],okB=['0','0.1','0.2','0.3'];if(okS.includes(String(v[2])))$('shared').value=String(v[2]);if(okB.includes(String(v[3])))$('bath').value=String(v[3]);load(Number(v[0])||0,Number(v[1])||0,v[4].slice(0,10).map(r=>[String(r[0]||'').slice(0,30),Number(r[1])||0,Number(r[2])||1,r[3]?1:0]));started=true}}}catch(e){}
+if(!started)load(PRE.three[0],PRE.three[1],PRE.three[2]);
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
