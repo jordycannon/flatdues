@@ -6,7 +6,7 @@
 <title>Pay your dues · FlatDues</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>.wrap{max-width:460px}.items{margin:12px 0 4px}.items .row{padding:10px 0;font-size:15px}.items small{display:block;color:var(--mut);font-size:13px}.method{display:flex;justify-content:space-between;align-items:center;margin-top:10px}</style>
+<style>.wrap{max-width:460px}.items{margin:12px 0 4px}.items .row{padding:10px 0;font-size:15px}.items small{display:block;color:var(--mut);font-size:13px}.method{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.eb{background:#fff7d6;color:#6b4e00;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;margin:8px 0 4px}</style>
 <link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
@@ -50,6 +50,11 @@ function today(){const n=new Date(),z=x=>String(x).padStart(2,'0');return `${n.g
 function dueWords(u){if(!/^\d{4}-\d{2}-\d{2}$/.test(u||''))return '';const t=today(),f=new Date(u+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric'});return u===t?'due today':(t>u?'was due ':'due ')+f}
 // Several collections in one link: d.x = [{r:name,a:amount,u:date,i:part label}]
 const items=d&&Array.isArray(d.x)?d.x.filter(i=>i&&typeof i.r==='string'&&Number(i.a)>0):[];
+// Early-bird price: o.eo dollars off until o.eb. After that date the link asks for the full amount by itself.
+const isDay=u=>/^\d{4}-\d{2}-\d{2}$/.test(u||'');
+function ebFix(o){const off=Math.round(Number(o.eo));if(!(off>0)||!isDay(o.eb)){delete o.eo;return}if(today()>o.eb){o.a=Math.round(Number(o.a))+off;delete o.eo}}
+function ebDay(u){return new Date(u+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}
+if(d){if(items.length>1)items.forEach(ebFix);else ebFix(d)}
 if(d&&items.length>1)d.a=items.reduce((a,i)=>a+Math.round(i.a),0);
 // QR poster links (d.q) are for the whole club: no member name, so the payer types it in
 const poster=!!(d&&d.q&&!d.m);
@@ -72,6 +77,11 @@ if(!d||!d.c||!d.a||!d.p||(!poster&&!d.m)){$('bad').classList.remove('hide')}else
       return `<div class="row"><div>${esc(i.r)}${w?`<small>${esc(w)}</small>`:''}</div><b>$${Math.round(i.a)}</b></div>`}).join('');
     $('pAmt').after(box);
   }
+  const ebItems=items.length>1?items.filter(i=>i.eo):[];
+  if(items.length<2&&d.eo||ebItems.length){const p=document.createElement('p');p.className='eb';
+    p.textContent=items.length<2?`🐦 Early-bird price: pay by ${ebDay(d.eb)} and save $${Math.round(d.eo)}. After that it's $${amt+Math.round(d.eo)}.`
+      :`🐦 Includes early-bird prices: pay by ${ebDay(ebItems.map(i=>i.eb).sort()[0])} to save $${ebItems.reduce((a,i)=>a+Math.round(i.eo),0)}.`;
+    $('pAmt').after(p)}
   if(Number(d.t)>amt){const p=document.createElement('p');p.className='mut';p.style.fontSize='14px';p.textContent=`$${Math.round(d.t-amt)} left for later parts after this one.`;$('pAmt').after(p)}
   function build(){
   const note=encodeURIComponent(`${items.length>1?items.map(i=>i.r).join(' + '):d.r}${d.m?' - '+d.m:''}`);

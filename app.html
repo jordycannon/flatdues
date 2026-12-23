@@ -285,6 +285,14 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
       <select id="colParts"><option value="1">All at once</option><option value="2">In 2 parts</option><option value="3">In 3 parts</option><option value="4">In 4 parts</option></select></div>
   </div>
   <div id="colDueWrap"><label for="colDue">Due date (optional)</label><input id="colDue" type="date"></div>
+  <div id="colEbWrap">
+    <div class="checks" style="margin-top:14px"><label><input type="checkbox" id="colEb"> Early-bird price: pay early, pay less</label></div>
+    <div id="colEbBox" class="grid2 hide">
+      <div><label for="colEbOff">Discount ($ off)</label><input id="colEbOff" type="number" min="1" step="1" inputmode="numeric" placeholder="5"></div>
+      <div><label for="colEbBy">If paid by</label><input id="colEbBy" type="date"></div>
+    </div>
+    <p class="hint hide" id="colEbHint"></p>
+  </div>
   <div id="colInstWrap" class="hide">
     <label style="margin-bottom:0">When each part is due</label>
     <div id="colInst"></div>
@@ -348,7 +356,9 @@ function norm(c){
   c.cols.forEach(x=>{x.amount=Math.round(Number(x.amount))||1;x.name=x.name||'Dues';x.due=validDate(x.due);
     // Pay in parts: x.inst is a list of 2-4 due dates, one per part. The last one is the collection's due date.
     const inst=Array.isArray(x.inst)?x.inst.map(validDate).filter(Boolean).sort().slice(0,4):[];
-    if(inst.length>1){x.inst=inst;x.due=inst[inst.length-1]}else delete x.inst});
+    if(inst.length>1){x.inst=inst;x.due=inst[inst.length-1]}else delete x.inst;
+    // Early bird: x.eb={off:$ off, by:last day for the lower price, at:when it was turned on}
+    if(x.eb&&typeof x.eb==='object'&&Math.round(Number(x.eb.off))>=1&&validDate(x.eb.by))x.eb={off:Math.round(Number(x.eb.off)),by:x.eb.by,at:Number(x.eb.at)||0};else delete x.eb});
   c.members.forEach(m=>{if(!m.s||typeof m.s!=='object')m.s={}});
   // Club money: what the club spent, plus money collected in past rounds
   c.spent=(Array.isArray(c.spent)?c.spent:[]).filter(x=>x&&Number(x.amt)>0).map(x=>({id:typeof x.id==='string'?x.id:newId(),what:String(x.what||'Spending').slice(0,60),amt:Math.round(Number(x.amt)),date:validDate(x.date)||today()}));
@@ -362,8 +372,19 @@ function S(m,c=col()){return m.s[c.id]||(m.s[c.id]={})}
 // Member status: waived, paid (full), part (some paid), owes
 function status(m,c=col()){const x=S(m,c);if(x.waived)return 'waived';if(x.paid)return 'paid';if(x.part>0)return 'part';return 'owes'}
 // What this member is charged: their own amount (family/student rate) or the collection amount
-function due(m,c=col()){const a=Number(S(m,c).amt);return a>0?a:c.amount}
+function base(m,c=col()){const a=Number(S(m,c).amt);return a>0?a:c.amount}
 function custom(m,c=col()){return Number(S(m,c).amt)>0}
+// Early-bird price: members who pay in full by c.eb.by pay c.eb.off less. Only for collections paid all at once.
+function ebOn(c=col()){return !!(c.eb&&nParts(c)<2)}
+function ebOpen(c=col()){return ebOn(c)&&today()<=c.eb.by}
+function dayOf(t){const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
+function ebOff(m,c=col()){
+  if(!ebOn(c))return 0;const x=S(m,c);
+  // Paid: early only if marked paid on or before the date (and after early bird was turned on). Not paid yet: early until the date passes.
+  const early=x.paid?(x.pd>=c.eb.at&&dayOf(x.pd)<=c.eb.by):today()<=c.eb.by;
+  return early?Math.max(0,Math.min(c.eb.off,base(m,c)-1)):0;
+}
+function due(m,c=col()){return base(m,c)-ebOff(m,c)}
 function got(m,c=col()){const s=status(m,c),d=due(m,c);return s==='paid'?d:s==='part'?Math.min(S(m,c).part,d):0}
 function left(m,c=col()){return status(m,c)==='waived'?0:Math.max(due(m,c)-got(m,c),0)}
 function isOpen(m,c=col()){const s=status(m,c);return s==='owes'||s==='part'}
@@ -394,7 +415,9 @@ function overdue(m,c=col()){
   return pastDue(c)&&isOpen(m,c);
 }
 function dateWords(d){if(d===today())return 'due today';return (today()>d?'was due ':'due ')+fmtDate(d)}
-function dueLine(c=col()){
+function ebWords(c=col()){return ebOn(c)?` · Early bird ${money(c.eb.off)} off ${today()<=c.eb.by?'until':'ended'} ${fmtDate(c.eb.by)}`:''}
+function dueLine(c=col()){return dueLine0(c)+ebWords(c)}
+function dueLine0(c=col()){
   if(nParts(c)>1){
     const nx=c.inst.findIndex(d=>d>=today());
     return `${nParts(c)} parts · `+(nx<0?'last part was due '+fmtDate(c.due):`part ${nx+1} ${dateWords(c.inst[nx])}`);
@@ -439,9 +462,12 @@ function payLink(m){
   const c=col(),d={c:club.name,r:c.name,a:left(m)||due(m),m:m.name,e:club.email,p:club.pay},np=nowPart(m);
   if(np){d.a=np.amt;d.u=np.date;d.i=np.label;if(left(m)>np.amt)d.t=left(m)}
   else if(c.due)d.u=c.due;
+  ebLink(d,m,c);
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   return new URL('pay.html#'+b,location.href).href;
 }
+// The pay page shows the early-bird price until the date, then adds the discount back by itself
+function ebLink(o,m,c){const off=ebOpen(c)&&isOpen(m,c)?ebOff(m,c):0;if(off>0){o.eo=off;o.eb=c.eb.by}}
 
 // One link for everything a member owes, across all collections
 function askNow(m,c){const np=nowPart(m,c);return np?np.amt:left(m,c)}
@@ -451,7 +477,7 @@ function allCols(m){const cs=owedCols(m),k=col().id;return [...cs.filter(c=>c.id
 function allTotal(m){return allCols(m).reduce((a,c)=>a+askNow(m,c),0)}
 function combineOn(){return club.combine!==false}
 function useAll(m){return combineOn()&&owedCols(m).length>1}
-function itemFor(m,c){const np=nowPart(m,c),it={r:c.name,a:askNow(m,c)};if(np){it.u=np.date;it.i=np.label}else if(c.due)it.u=c.due;return it}
+function itemFor(m,c){const np=nowPart(m,c),it={r:c.name,a:askNow(m,c)};if(np){it.u=np.date;it.i=np.label}else if(c.due)it.u=c.due;ebLink(it,m,c);return it}
 function allLink(m){
   const x=allCols(m).map(c=>itemFor(m,c)),d={c:club.name,r:'Everything you owe',a:x.reduce((a,i)=>a+i.a,0),m:m.name,e:club.email,p:club.pay,x};
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
@@ -506,7 +532,7 @@ function render(){
         <button class="x" data-del="${i}" aria-label="Remove ${esc(m.name)}">×</button>`;
     return `
     <div class="row"${selMode?` data-selrow="${i}" style="cursor:pointer"`:''}>
-      <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}${custom(m)?`<span class="rate">${money(due(m))} rate</span>`:''}${overdue(m)?'<span class="claim od">Overdue</span>':''}${sub?`<small>${sub}</small>`:''}</div></div>
+      <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}${custom(m)?`<span class="rate">${money(base(m))} rate</span>`:''}${overdue(m)?'<span class="claim od">Overdue</span>':''}${sub?`<small>${sub}</small>`:''}</div></div>
       <div class="acts">${acts}</div>
     </div>`}).join('');
   $('listHint').classList.toggle('hide',!ms.length||selMode);
@@ -528,9 +554,9 @@ let stIdx=null;
 function openStatus(i){
   stIdx=i;const m=club.members[i];
   $('stName').textContent=m.name;
-  $('stDue').textContent=`${col().name}: ${money(due(m))}`+(custom(m)?` (club amount is ${money(col().amount)})`:'');
+  $('stDue').textContent=`${col().name}: ${money(due(m))}`+(ebOff(m)>0?` early-bird price (${money(base(m))} after ${fmtDate(col().eb.by)})`:'')+(custom(m)?` (club amount is ${money(col().amount)})`:'');
   $('stPart').value=status(m)==='part'?S(m).part:'';$('stErr').textContent='';
-  $('stAmt').value=custom(m)?due(m):'';$('stAmt').placeholder=col().amount;
+  $('stAmt').value=custom(m)?base(m):'';$('stAmt').placeholder=col().amount;
   $('stAmtSave').textContent=custom(m)?'Save':'Set';
   stAmtHint(m);
   openDlg('stDlg');
@@ -552,7 +578,7 @@ $('stPart').onkeydown=e=>{if(e.key==='Enter')savePart()};
 $('stClose').onclick=closeStatus;
 function stAmtHint(m){
   $('stAmtHint').innerHTML=custom(m)
-    ?`${esc(m.name.trim().split(/\s+/)[0])} pays ${money(due(m))} instead of ${money(col().amount)}. <button class="linkbtn" id="stAmtReset" style="font-size:13px">Use the club amount</button>`
+    ?`${esc(m.name.trim().split(/\s+/)[0])} pays ${money(base(m))} instead of ${money(col().amount)}. <button class="linkbtn" id="stAmtReset" style="font-size:13px">Use the club amount</button>`
     :'For a family, sibling or student rate. Everyone else pays the club amount.';
   const b=$('stAmtReset');if(b)b.onclick=()=>setAmt(m,0);
 }
@@ -566,7 +592,7 @@ function applyAmt(m,a){
 function setAmt(m,a){
   applyAmt(m,a);
   save();render();closeStatus();
-  toast(custom(m)?`${m.name} now owes ${money(due(m))}`:`${m.name} back to ${money(col().amount)}`);
+  toast(custom(m)?`${m.name} now owes ${money(base(m))}`:`${m.name} back to ${money(col().amount)}`);
 }
 function saveAmt(){
   if(stIdx==null)return;
@@ -579,7 +605,7 @@ $('stAmt').onkeydown=e=>{if(e.key==='Enter')saveAmt()};
 
 // Reminders
 function dueWords(c=col()){if(!c.due)return '';if(c.due===today())return 'due today';return (pastDue(c)?'was due ':'due ')+fmtDate(c.due)}
-function itemWords(m,c){const np=nowPart(m,c),w=np?`${np.label.toLowerCase()}, ${dateWords(np.date)}`:dueWords(c);return `• ${c.name}: ${money(askNow(m,c))}${w?` (${w})`:''}`}
+function itemWords(m,c){const np=nowPart(m,c),w=[np?`${np.label.toLowerCase()}, ${dateWords(np.date)}`:dueWords(c),ebOpen(c)&&ebOff(m,c)>0?`early-bird price if paid by ${fmtDate(c.eb.by)}`:''].filter(Boolean).join(', ');return `• ${c.name}: ${money(askNow(m,c))}${w?` (${w})`:''}`}
 function allMsg(m){
   const first=m.name.trim().split(/\s+/)[0];
   return `Hi ${first},\n\nHere's everything you owe for ${club.name}:\n\n${allCols(m).map(c=>itemWords(m,c)).join('\n')}\n\nTotal: ${money(allTotal(m))}\n\nYou can pay it all at once here:\n${allLink(m)}\n\nThanks!`;
@@ -596,7 +622,8 @@ function reminderMsg(m){
   const line=status(m)==='part'
     ?`Thanks for paying ${money(got(m))} toward ${c.name} for ${club.name}. You still owe ${money(left(m))}${tail}.`
     :`Friendly reminder: you still owe ${money(left(m))} for ${c.name} (${club.name})${tail}.`;
-  return `Hi ${first},\n\n${line}\n\nYou can pay here in a few taps:\n${payLink(m)}\n\nThanks!`;
+  const eb=ebOpen(c)&&ebOff(m)>0?`\n\nPay by ${fmtDate(c.eb.by)} to get the early-bird price and save ${money(ebOff(m))} (it goes up to ${money(left(m)+ebOff(m))} after that).`:'';
+  return `Hi ${first},\n\n${line}${eb}\n\nYou can pay here in a few taps:\n${payLink(m)}\n\nThanks!`;
 }
 function groupMsg(){
   const c=col(),open=club.members.filter(m=>isOpen(m)),parts=nParts(c)>1;
@@ -701,13 +728,15 @@ function openCol(mode){
   $('colErr').textContent='';
   const n=isNew?1:nParts(c);$('colParts').value=String(n);
   drawInst(n,isNew||mode==='round'?[]:(c.inst||[]));
+  const eb=mode==='edit'&&c.eb?c.eb:null;
+  $('colEb').checked=!!eb;$('colEbOff').value=eb?eb.off:'';$('colEbBy').value=eb?eb.by:'';ebUI();
   $('colDel').classList.toggle('hide',mode!=='edit'||club.cols.length<2);
   openDlg('colDlg');setTimeout(()=>$('colName').focus(),50);
 }
 // Pay-in-parts date fields
 function instVals(){return [...$('colInst').querySelectorAll('input')].map(x=>x.value)}
 function drawInst(n,dates){
-  $('colDueWrap').classList.toggle('hide',n>1);$('colInstWrap').classList.toggle('hide',n<2);
+  $('colDueWrap').classList.toggle('hide',n>1);$('colInstWrap').classList.toggle('hide',n<2);$('colEbWrap').classList.toggle('hide',n>1);
   if(n<2){$('colInst').innerHTML='';return}
   $('colInst').innerHTML=Array.from({length:n},(_,k)=>`<div class="instrow"><span>Part ${k+1}</span><input type="date" aria-label="Part ${k+1} due date" value="${esc(dates[k]||'')}"></div>`).join('');
   instHint();
@@ -717,7 +746,16 @@ function instHint(){
   $('colInstHint').textContent=a>0?`Each member pays about ${money(a/n)} per part. Their pay link always asks for the part that's due next.`:'Their pay link always asks for the part that\'s due next.';
 }
 $('colParts').onchange=()=>{const v=instVals(),n=+$('colParts').value;if(n<2&&v.length)$('colDue').value=v.filter(Boolean).pop()||$('colDue').value;const d=$('colDue').value;drawInst(n,v.length?v:(d?Array(n-1).fill('').concat(d):[]))};
-$('colAmt').oninput=()=>{if(+$('colParts').value>1)instHint()};
+$('colAmt').oninput=()=>{if(+$('colParts').value>1)instHint();ebUI()};
+// Early-bird fields
+function ebUI(){
+  const on=$('colEb').checked;$('colEbBox').classList.toggle('hide',!on);
+  const a=Math.round(Number($('colAmt').value)),off=Math.round(Number($('colEbOff').value)),by=validDate($('colEbBy').value);
+  $('colEbHint').classList.toggle('hide',!on);
+  $('colEbHint').textContent=a>0&&off>0&&off<a&&by?`Members who pay by ${fmtDate(by)} pay ${money(a-off)}. After that it's ${money(a)}. Pay links switch by themselves.`:'Reward members who pay early. Pay links and reminders show the lower price until the date.';
+}
+$('colEb').onchange=()=>{ebUI();if($('colEb').checked&&!$('colEbBy').value&&$('colDue').value)$('colEbBy').value=$('colDue').value;ebUI();if($('colEb').checked)$('colEbOff').focus()};
+$('colEbOff').oninput=ebUI;$('colEbBy').oninput=ebUI;$('colEbBy').onchange=ebUI;
 
 $('colSave').onclick=()=>{
   const name=$('colName').value.trim(),amount=Math.round(Number($('colAmt').value)),n=+$('colParts').value;
@@ -731,9 +769,19 @@ $('colSave').onclick=()=>{
     if(amount<n){$('colErr').textContent=`The amount is too small to split into ${n} parts.`;return}
     due=inst[n-1];
   }
+  let eb=null;
+  if(n<2&&$('colEb').checked){
+    const off=Math.round(Number($('colEbOff').value)),by=validDate($('colEbBy').value);
+    if(!off||off<1){$('colErr').textContent='Add how many dollars off the early-bird price is.';return}
+    if(off>=amount){$('colErr').textContent='The early-bird discount has to be less than the amount.';return}
+    if(!by){$('colErr').textContent='Pick the last day for the early-bird price.';return}
+    if(due&&by>due){$('colErr').textContent='The early-bird date should be on or before the due date.';return}
+    const old=colMode==='edit'&&col().eb;
+    eb={off,by,at:old&&old.at!=null?old.at:Date.now()};
+  }
   const fields={name,amount,due};
-  if(colMode==='new'){const id=newId(),c={id,...fields};if(inst)c.inst=inst;club.cols.push(c);club.cur=id;toast(name+' added')}
-  else{const c=col();if(colMode==='round')club.carry=(club.carry||0)+club.members.reduce((a,m)=>a+got(m,c),0);Object.assign(c,fields);if(inst)c.inst=inst;else delete c.inst;
+  if(colMode==='new'){const id=newId(),c={id,...fields};if(inst)c.inst=inst;if(eb)c.eb=eb;club.cols.push(c);club.cur=id;toast(name+' added')}
+  else{const c=col();if(colMode==='round')club.carry=(club.carry||0)+club.members.reduce((a,m)=>a+got(m,c),0);Object.assign(c,fields);if(inst)c.inst=inst;else delete c.inst;if(eb)c.eb=eb;else delete c.eb;
     if(colMode==='round'){const id=col().id;club.members.forEach(m=>{const a=m.s[id]&&m.s[id].amt;delete m.s[id];if(a>0)m.s[id]={amt:a}});toast('New round started')}}
   save();render();closeDlg('colDlg');
 };
