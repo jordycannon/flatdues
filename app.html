@@ -96,6 +96,8 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
       <div><label for="pCash">Cash App $cashtag</label><input id="pCash" placeholder="riversidesoccer"></div>
       <div><label for="pZelle">Zelle email or phone</label><input id="pZelle" placeholder="coach@email.com"></div>
     </div>
+    <div class="checks" style="margin-top:16px"><label><input type="checkbox" id="pExtra"> Let members chip in a little extra for the club</label></div>
+    <p class="hint" id="pExtraHint">Pay pages show optional +$5, +$10 and +$20 buttons. Members who skip it just pay their dues.</p>
   </div>
   <button class="btn full" id="saveSetup">Save and add members</button>
   <p class="mut" id="setupErr" style="color:var(--red);margin-top:10px"></p>
@@ -436,7 +438,7 @@ function show(view){
 function openSetup(){
   const c=club||{},p=c.pay||{},k=club?col():{};
   $('cName').value=c.name||'';$('cRound').value=k.name||'';$('cAmt').value=k.amount||'';$('cDue').value=k.due||'';$('cEmail').value=c.email||'';
-  $('pVenmo').value=p.venmo||'';$('pPaypal').value=p.paypal||'';$('pCash').value=p.cash||'';$('pZelle').value=p.zelle||'';
+  $('pExtra').checked=!!c.extra;$('pVenmo').value=p.venmo||'';$('pPaypal').value=p.paypal||'';$('pCash').value=p.cash||'';$('pZelle').value=p.zelle||'';
   $('saveSetup').textContent=club?'Save changes':'Save and add members';
   $('restoreHint').classList.toggle('hide',!!club);
   const inst=club&&nParts(k)>1;
@@ -452,8 +454,9 @@ $('saveSetup').onclick=()=>{
   if(!pay.venmo&&!pay.paypal&&!pay.cash&&!pay.zelle){$('setupErr').textContent='Add at least one way to pay you.';return}
   $('setupErr').textContent='';
   const round=$('cRound').value.trim()||'Dues',due=validDate($('cDue').value);
-  if(club){Object.assign(club,{name,email:$('cEmail').value.trim(),pay});Object.assign(col(),{name:round,amount},nParts()>1?{}:{due})}
-  else club={name,email:$('cEmail').value.trim(),pay,members:[],spent:[],cols:[{id:'c1',name:round,amount,due}],cur:'c1'};
+  const extra=$('pExtra').checked;
+  if(club){Object.assign(club,{name,email:$('cEmail').value.trim(),pay,extra});Object.assign(col(),{name:round,amount},nParts()>1?{}:{due})}
+  else club={name,email:$('cEmail').value.trim(),pay,extra,members:[],spent:[],cols:[{id:'c1',name:round,amount,due}],cur:'c1'};
   save();render();show('dash');
 };
 $('editBtn').onclick=openSetup;
@@ -462,11 +465,13 @@ function payLink(m){
   const c=col(),d={c:club.name,r:c.name,a:left(m)||due(m),m:m.name,e:club.email,p:club.pay},np=nowPart(m);
   if(np){d.a=np.amt;d.u=np.date;d.i=np.label;if(left(m)>np.amt)d.t=left(m)}
   else if(c.due)d.u=c.due;
-  ebLink(d,m,c);
+  ebLink(d,m,c);xtLink(d);
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   return new URL('pay.html#'+b,location.href).href;
 }
 // The pay page shows the early-bird price until the date, then adds the discount back by itself
+// Chip in extra: pay pages offer optional +$5/+$10/+$20 on top of dues
+function xtLink(o){if(club.extra)o.xt=1}
 function ebLink(o,m,c){const off=ebOpen(c)&&isOpen(m,c)?ebOff(m,c):0;if(off>0){o.eo=off;o.eb=c.eb.by}}
 
 // One link for everything a member owes, across all collections
@@ -479,7 +484,7 @@ function combineOn(){return club.combine!==false}
 function useAll(m){return combineOn()&&owedCols(m).length>1}
 function itemFor(m,c){const np=nowPart(m,c),it={r:c.name,a:askNow(m,c)};if(np){it.u=np.date;it.i=np.label}else if(c.due)it.u=c.due;ebLink(it,m,c);return it}
 function allLink(m){
-  const x=allCols(m).map(c=>itemFor(m,c)),d={c:club.name,r:'Everything you owe',a:x.reduce((a,i)=>a+i.a,0),m:m.name,e:club.email,p:club.pay,x};
+  const x=allCols(m).map(c=>itemFor(m,c)),d={c:club.name,r:'Everything you owe',a:x.reduce((a,i)=>a+i.a,0),m:m.name,e:club.email,p:club.pay,x};xtLink(d);
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   return new URL('pay.html#'+b,location.href).href;
 }
@@ -1014,7 +1019,7 @@ $('restoreFile').onchange=()=>{
 
 // QR pay poster: one club-wide pay link (pay.html asks the member's name) drawn as a printable image
 function posterLink(amt){
-  const c=col(),d={q:1,c:club.name,r:c.name,a:amt,e:club.email,p:club.pay};
+  const c=col(),d={q:1,c:club.name,r:c.name,a:amt,e:club.email,p:club.pay};xtLink(d);
   if(c.due)d.u=c.due;
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   return new URL('pay.html#'+b,location.href).href;

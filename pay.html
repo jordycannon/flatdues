@@ -6,7 +6,7 @@
 <title>Pay your dues · FlatDues</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>.wrap{max-width:460px}.items{margin:12px 0 4px}.items .row{padding:10px 0;font-size:15px}.items small{display:block;color:var(--mut);font-size:13px}.method{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.eb{background:#fff7d6;color:#6b4e00;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;margin:8px 0 4px}</style>
+<style>.wrap{max-width:460px}.items{margin:12px 0 4px}.items .row{padding:10px 0;font-size:15px}.items small{display:block;color:var(--mut);font-size:13px}.method{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.xt{margin:16px 0 2px;padding-top:14px;border-top:1px solid #eef2e8}.xt p{font-size:14px;font-weight:600;color:var(--g8);margin-bottom:8px}.xt div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.xt button{font:inherit;font-weight:600;font-size:14px;padding:10px 4px;border-radius:10px;border:1.5px solid var(--g2);background:#fff;color:var(--g8);cursor:pointer}.xt button.on{background:var(--g6);border-color:var(--g6);color:#fff}.xt small{display:block;color:var(--mut);font-size:13px;margin-top:8px}.eb{background:#fff7d6;color:#6b4e00;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;margin:8px 0 4px}</style>
 <link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
@@ -24,6 +24,7 @@
     <p class="mut" id="pRound"></p>
     <div class="big" id="pAmt"></div>
     <div id="pNameWrap" class="hide"><label for="pName">Your name</label><input id="pName" placeholder="First and last name" autocomplete="name" maxlength="60"><p class="err" id="pNameErr" style="color:var(--red);font-size:14px;margin-top:6px"></p></div>
+    <div class="xt hide" id="pXt"><p>Want to chip in a little extra for the club?</p><div role="group" aria-label="Add extra"><button class="on" data-x="0" aria-pressed="true">No thanks</button><button data-x="5" aria-pressed="false">+$5</button><button data-x="10" aria-pressed="false">+$10</button><button data-x="20" aria-pressed="false">+$20</button></div><small id="pXtSum">Totally optional. It goes straight to the club.</small></div>
     <div class="links" id="pLinks"></div>
   </div>
   <div class="card">
@@ -83,16 +84,23 @@ if(!d||!d.c||!d.a||!d.p||(!poster&&!d.m)){$('bad').classList.remove('hide')}else
       :`🐦 Includes early-bird prices: pay by ${ebDay(ebItems.map(i=>i.eb).sort()[0])} to save $${ebItems.reduce((a,i)=>a+Math.round(i.eo),0)}.`;
     $('pAmt').after(p)}
   if(Number(d.t)>amt){const p=document.createElement('p');p.className='mut';p.style.fontSize='14px';p.textContent=`$${Math.round(d.t-amt)} left for later parts after this one.`;$('pAmt').after(p)}
+  // Chip in extra (d.xt): optional amount on top of the dues
+  let ex=0;
+  if(d.xt){$('pXt').classList.remove('hide');
+    $('pXt').querySelectorAll('button').forEach(b=>b.onclick=()=>{ex=+b.dataset.x;
+      $('pXt').querySelectorAll('button').forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});
+      $('pXtSum').textContent=ex?`You'll pay $${amt+ex}: $${amt} dues + $${ex} extra. Thank you!`:'Totally optional. It goes straight to the club.';build()})}
   function build(){
-  const note=encodeURIComponent(`${items.length>1?items.map(i=>i.r).join(' + '):d.r}${d.m?' - '+d.m:''}`);
+  const pay=amt+ex,xw=ex?` (+$${ex} extra)`:'';
+  const note=encodeURIComponent(`${items.length>1?items.map(i=>i.r).join(' + '):d.r}${d.m?' - '+d.m:''}${xw}`);
   const L=[];
-  if(d.p.venmo)L.push(`<a class="btn full" href="https://venmo.com/${encodeURIComponent(d.p.venmo)}?txn=pay&amount=${amt}&note=${note}">Pay $${amt} with Venmo</a>`);
-  if(d.p.paypal)L.push(`<a class="btn full" href="https://paypal.me/${encodeURIComponent(d.p.paypal)}/${amt}">Pay $${amt} with PayPal</a>`);
-  if(d.p.cash)L.push(`<a class="btn full" href="https://cash.app/$${encodeURIComponent(d.p.cash)}/${amt}">Pay $${amt} with Cash App</a>`);
+  if(d.p.venmo)L.push(`<a class="btn full" href="https://venmo.com/${encodeURIComponent(d.p.venmo)}?txn=pay&amount=${pay}&note=${note}">Pay $${pay} with Venmo</a>`);
+  if(d.p.paypal)L.push(`<a class="btn full" href="https://paypal.me/${encodeURIComponent(d.p.paypal)}/${pay}">Pay $${pay} with PayPal</a>`);
+  if(d.p.cash)L.push(`<a class="btn full" href="https://cash.app/$${encodeURIComponent(d.p.cash)}/${pay}">Pay $${pay} with Cash App</a>`);
   if(d.p.zelle)L.push(`<div class="method card" style="margin:10px 0 0;padding:14px 16px"><div><b>Zelle</b><br><span class="mut">${esc(d.p.zelle)}</span></div><button class="btn ghost small" id="zCopy">Copy</button></div>`);
   $('pLinks').innerHTML=L.join('');
   if(d.p.zelle)$('zCopy').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(d.p.zelle):Promise.reject()).then(()=>{const t=$('toast');t.textContent='Copied';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500)},()=>prompt('Copy:',d.p.zelle))};
-  if(d.e){$('pDone').href=`mailto:${encodeURIComponent(d.e)}?subject=${encodeURIComponent((items.length>1?'Paid: everything for '+d.c:'Paid: '+d.r)+' - '+d.m)}&body=${encodeURIComponent(items.length>1?`Hi! I just paid $${amt} for ${d.c}:\n\n${items.map(i=>`• ${i.r}: $${Math.round(i.a)}`).join('\n')}\n\n- ${d.m}`:`Hi! I just paid my ${d.r} ($${amt}) for ${d.c}.\n\n- ${d.m}`)}`}
+  if(d.e){$('pDone').href=`mailto:${encodeURIComponent(d.e)}?subject=${encodeURIComponent((items.length>1?'Paid: everything for '+d.c:'Paid: '+d.r)+' - '+d.m)}&body=${encodeURIComponent(items.length>1?`Hi! I just paid $${pay} for ${d.c}:\n\n${items.map(i=>`• ${i.r}: $${Math.round(i.a)}`).join('\n')}${ex?`\n• Extra for the club: $${ex}`:''}\n\n- ${d.m}`:`Hi! I just paid my ${d.r} ($${amt}) for ${d.c}.${ex?` I added $${ex} extra for the club, so $${pay} in total.`:''}\n\n- ${d.m}`)}`}
   else{$('pDone').parentElement.classList.add('hide')}
   }
   build();
