@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split the Bill Calculator With Tax and Tip (by What Each Person Ordered) | FlatDues</title>
+<meta name="description" content="Free split the bill calculator: enter what each person ordered, add tax, tip and shared plates, and get what everyone owes, down to the cent, plus Venmo pay links and a message for the group chat.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/bill-split-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.people{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.2fr 1fr 40px;gap:8px;align-items:center}
+.prow button{height:44px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-size:18px;color:var(--mut);cursor:pointer}
+.add{margin-top:10px;padding:10px 16px;border:1px dashed var(--g4);background:var(--g1);border-radius:999px;font:inherit;font-weight:700;color:var(--g8);cursor:pointer}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.res{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.res th{text-align:left;color:var(--g2);font-weight:600;font-size:13px;padding:4px 0}
+.res th:not(:first-child),.res td:not(:first-child){text-align:right}
+.res td{padding:7px 0;border-top:1px solid rgba(255,255,255,.15)}
+.res td:last-child{font-weight:800}
+.res td a{color:var(--g2);font-size:13px;font-weight:600}
+.big{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.tones button{min-height:44px}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=bill-split">Open app →</a></nav>
+<h1>Split the Bill Calculator</h1>
+<p class="sub">Out to dinner and one person paid? Type in what each person ordered, the tax and the tip. You'll see exactly what everyone owes, with their fair part of the tax, tip and shared plates, plus pay links and a message to send.</p>
+<div class="card">
+  <label for="what">What is it for?</label><input id="what" value="Dinner" maxlength="60">
+  <label>Who ordered what ($)</label>
+  <div class="people" id="people"></div>
+  <button class="add" id="addP" type="button">+ Add a person</button>
+  <p class="hint">Had a few things? Type them with a plus, like 14+6.50.</p>
+  <div class="row">
+    <div><label for="shared">Shared plates ($, split evenly)</label><input id="shared" type="number" min="0" step="0.01" value="18" inputmode="decimal" placeholder="Appetizers, a pitcher"></div>
+    <div><label for="tax">Tax on the receipt ($)</label><input id="tax" type="number" min="0" step="0.01" value="9.60" inputmode="decimal"></div>
+  </div>
+  <label>Tip (on the food before tax)</label>
+  <div class="tones" id="tips"><button type="button" data-v="0">None</button><button type="button" data-v="15">15%</button><button type="button" data-v="18">18%</button><button type="button" data-v="20" class="on">20%</button></div>
+  <div class="row">
+    <div><label for="tipc">Or a custom tip (%)</label><input id="tipc" type="number" min="0" step="0.5" value="20" inputmode="decimal"></div>
+    <div><label for="round">Round each share</label><select id="round"><option value="0.01" selected>Exact cents</option><option value="1">Up to the next $1</option></select></div>
+  </div>
+  <label for="venmo">Venmo username of whoever paid (optional, for pay links)</label><input id="venmo" placeholder="your-venmo-name">
+  <div class="result" id="out">
+    <div class="small">Whole bill with tax and tip</div>
+    <div class="big" id="total">$0</div>
+    <div class="small" id="detail"></div>
+    <table class="res"><thead><tr><th>Person</th><th>Food</th><th>Tax + tip</th><th>Owes</th></tr></thead><tbody id="res"></tbody></table>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+  </div>
+</div>
+<article class="guide">
+<h2>How the split works</h2>
+<p>Each person pays for what they ordered. Shared plates are split evenly between everyone. Then the tax and tip are split <b>in proportion to how much each person ate</b>: if your food was a quarter of the bill, you pay a quarter of the tax and tip. That's the fairest way when one person had a $9 salad and another had a $38 steak.</p>
+<p>The calculator works out shares to the cent and makes sure they add up to the exact total, so the person who paid isn't left a few cents short. Pick "Up to the next $1" if you'd rather send round numbers. The extra goes to whoever paid.</p>
+<h2>Example</h2>
+<div class="box">Ana $22, Ben $38, Chris $14, Dee $26 = $100 of food<br>Shared appetizers: $18, so $4.50 each<br>Tax on the receipt: $9.60<br>Tip: 20% of $118 food = $23.60<br><b>Whole bill: $151.20</b><br><br>Ben's food: $38 + $4.50 = $42.50, which is 36% of the $118 food<br>So Ben pays 36% of the $33.20 tax and tip = $11.96<br><b>Ben owes $54.46</b></div>
+<h2>Split it evenly or by what people ordered?</h2>
+<p>If everyone ordered about the same, or you go out together often and it evens out, just split it evenly. The <a href="./split-group-cost-calculator.html">split a group cost calculator</a> does that in one step. Split by what people ordered when the orders are very different, when some people didn't drink, or when it's a group that doesn't eat together much.</p>
+<h2>Should the tip be on the price before or after tax?</h2>
+<p>This calculator tips on the food before tax, which is the usual way in the US. If your group likes to tip on the total after tax, type a slightly higher custom tip. It's a few cents either way.</p>
+<h2>Different people paid for different things?</h2>
+<p>If one person paid for dinner and another paid for the Uber and drinks, use the <a href="./who-owes-who-calculator.html">who owes who calculator</a>. It works out the fewest payments so everyone ends up even.</p>
+</article>
+<div class="cta">
+  <h3>Same group, every month? Stop chasing people 💸</h3>
+  <p>For a supper club, a team dinner or anything that happens again and again, FlatDues gives each person their own pay page (Venmo, PayPal, Cash App or Zelle), lets you set a different amount for anyone, and shows who's paid at a glance.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=bill-split">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./split-group-cost-calculator.html">Split a group cost calculator<span>Courts, fields, cabins and gifts</span></a><a href="./who-owes-who-calculator.html">Who owes who calculator<span>When different people paid for different things</span></a><a href="./rent-split-calculator.html">Rent split calculator<span>Roommates with different-sized rooms</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./how-to-split-a-group-gift.html">How to split a group gift<span>Coworker, teacher or coach gifts</span></a><a href="./dues-for-supper-club.html">Supper club dues<span>Shared kitty, host payback</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const start=[['Ana','22'],['Ben','38'],['Chris','14'],['Dee','26']];
+let tip=20;
+function parseAmt(s){return String(s).split('+').reduce((a,p)=>{const v=parseFloat(p.replace(/[$,\s]/g,''));return a+(isFinite(v)&&v>0?v:0)},0)}
+function addRow(name,amt){
+  const r=document.createElement('div');r.className='prow';
+  const n=document.createElement('input');n.placeholder='Name';n.maxLength=30;n.value=name||'';n.setAttribute('aria-label','Name');
+  const a=document.createElement('input');a.placeholder='0.00';a.inputMode='decimal';a.value=amt||'';a.setAttribute('aria-label','What they ordered');
+  const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove');
+  x.onclick=()=>{if($('people').children.length>1){r.remove();build()}};
+  n.addEventListener('input',build);a.addEventListener('input',build);
+  r.append(n,a,x);$('people').appendChild(r);
+}
+function build(){
+  const rows=[...$('people').children].map((r,i)=>{const [n,a]=r.querySelectorAll('input');return {name:n.value.trim()||('Person '+(i+1)),own:parseAmt(a.value)}});
+  const k=rows.length,shared=Math.max(0,parseFloat($('shared').value)||0),tax=Math.max(0,parseFloat($('tax').value)||0);
+  const food=rows.reduce((s,r)=>s+r.own,0)+shared,tipAmt=Math.round(food*tip)/100,extra=tax+tipAmt;
+  const total=Math.round((food+extra)*100);
+  rows.forEach(r=>{r.food=r.own+shared/k;r.raw=food>0?(r.food+extra*r.food/food)*100:0});
+  // exact cents that add up to the total
+  let cents=rows.map(r=>Math.floor(r.raw+1e-6)),left=total-cents.reduce((a,b)=>a+b,0);
+  rows.map((r,i)=>[r.raw-Math.floor(r.raw+1e-6),i]).sort((a,b)=>b[0]-a[0]).forEach(([f,i])=>{if(left>0){cents[i]++;left--}});
+  const step=parseFloat($('round').value);
+  rows.forEach((r,i)=>{r.exact=cents[i]/100;r.owe=step>=1?Math.ceil(r.exact-1e-9):r.exact});
+  const paid=rows.reduce((s,r)=>s+r.owe,0),over=paid-total/100;
+  $('total').textContent=money(total/100);
+  $('detail').textContent='Food '+money(food)+' · tax '+money(tax)+' · tip '+tip+'% = '+money(tipAmt)+(over>0.004?' · '+money(over)+' extra from rounding goes to whoever paid':'');
+  const vn=$('venmo').value.trim().replace(/^@/,''),what=$('what').value.trim()||'Dinner';
+  const link=o=>'https://venmo.com/'+encodeURIComponent(vn)+'?txn=pay&amount='+o.toFixed(2)+'&note='+encodeURIComponent(what);
+  const tb=$('res');tb.replaceChildren();
+  rows.forEach(r=>{const tr=document.createElement('tr');
+    [r.name,money(r.food),money(Math.max(0,r.exact-r.food))].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});
+    const td=document.createElement('td');td.textContent=money(r.owe);
+    if(vn&&r.owe>0){const a=document.createElement('a');a.href=link(r.owe);a.target='_blank';a.rel='noopener';a.textContent=' pay';td.appendChild(document.createElement('br'));td.appendChild(a)}
+    tr.appendChild(td);tb.appendChild(tr)});
+  $('msg').textContent=what+' came to '+money(total/100)+' with tax and tip. Here\'s what everyone owes:\n'+rows.map(r=>'• '+r.name+': '+money(r.owe)+(vn&&r.owe>0?' → '+link(r.owe):'')).join('\n')+'\nTax and tip are split by what each person ordered. Thanks!';
+  const avg=k?Math.ceil(paid/k):0,b=$('useIt');b.href='./app.html?ref=bill-split'+(avg>0?'&amount='+avg:'')+'&club='+encodeURIComponent(what);
+}
+$('addP').onclick=()=>{addRow('','');build();const ins=$('people').lastChild.querySelector('input');ins.focus()};
+document.querySelectorAll('#tips button').forEach(b=>b.onclick=()=>{tip=parseFloat(b.dataset.v);$('tipc').value=tip;document.querySelectorAll('#tips button').forEach(x=>x.classList.toggle('on',x===b));build()});
+$('tipc').addEventListener('input',()=>{tip=Math.max(0,parseFloat($('tipc').value)||0);document.querySelectorAll('#tips button').forEach(x=>x.classList.toggle('on',parseFloat(x.dataset.v)===tip));build()});
+['what','shared','tax','round','venmo'].forEach(id=>$(id).addEventListener('input',build));
+async function copyMsg(){const btn=$('copyMsg'),o=btn.textContent;try{await navigator.clipboard.writeText($('msg').textContent);btn.textContent='Copied ✓'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}
+$('copyMsg').onclick=copyMsg;
+start.forEach(([n,a])=>addRow(n,a));build();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
