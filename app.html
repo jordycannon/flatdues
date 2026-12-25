@@ -300,6 +300,10 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
     <div id="colInst"></div>
     <p class="hint" id="colInstHint"></p>
   </div>
+  <div id="colCoWrap" class="hide">
+    <div class="checks" style="margin-top:14px"><label><input type="checkbox" id="colCo"> Keep what's still owed</label></div>
+    <p class="hint" id="colCoHint"></p>
+  </div>
   <p class="err" id="colErr"></p>
   <div class="opts"><button class="btn" id="colSave">Save</button></div>
   <div style="display:flex;justify-content:space-between;margin-top:10px">
@@ -736,6 +740,10 @@ function openCol(mode){
   const eb=mode==='edit'&&c.eb?c.eb:null;
   $('colEb').checked=!!eb;$('colEbOff').value=eb?eb.off:'';$('colEbBy').value=eb?eb.by:'';ebUI();
   $('colDel').classList.toggle('hide',mode!=='edit'||club.cols.length<2);
+  // Carry over: on a new round, members who still owe keep that amount on its own collection
+  const ow=mode==='round'?club.members.filter(m=>left(m,c)>0):[];
+  $('colCoWrap').classList.toggle('hide',!ow.length);$('colCo').checked=ow.length>0;
+  if(ow.length){const t=ow.reduce((a,m)=>a+left(m,c),0);$('colCoHint').textContent=`${ow.length} ${ow.length===1?'member still owes':'members still owe'} ${money(t)} from "${c.name}". It stays on a "Still owed" collection, and their pay link asks for it along with the new round. Members who were paid up show as Waived there.`}
   openDlg('colDlg');setTimeout(()=>$('colName').focus(),50);
 }
 // Pay-in-parts date fields
@@ -785,9 +793,17 @@ $('colSave').onclick=()=>{
     eb={off,by,at:old&&old.at!=null?old.at:Date.now()};
   }
   const fields={name,amount,due};
+  // Work out what's still owed before the round resets
+  let co=null;
+  if(colMode==='round'&&$('colCo').checked&&!$('colCoWrap').classList.contains('hide')){
+    const c=col(),ls=club.members.map(m=>[m,left(m,c)]),mx=Math.max(0,...ls.map(x=>x[1]));
+    if(mx>0)co={name:('Still owed: '+c.name).slice(0,60),amount:mx,due:c.due||'',ls};
+  }
   if(colMode==='new'){const id=newId(),c={id,...fields};if(inst)c.inst=inst;if(eb)c.eb=eb;club.cols.push(c);club.cur=id;toast(name+' added')}
   else{const c=col();if(colMode==='round')club.carry=(club.carry||0)+club.members.reduce((a,m)=>a+got(m,c),0);Object.assign(c,fields);if(inst)c.inst=inst;else delete c.inst;if(eb)c.eb=eb;else delete c.eb;
-    if(colMode==='round'){const id=col().id;club.members.forEach(m=>{const a=m.s[id]&&m.s[id].amt;delete m.s[id];if(a>0)m.s[id]={amt:a}});toast('New round started')}}
+    if(colMode==='round'){const id=col().id;club.members.forEach(m=>{const a=m.s[id]&&m.s[id].amt;delete m.s[id];if(a>0)m.s[id]={amt:a}});
+      if(co){const nid=newId();club.cols.push({id:nid,name:co.name,amount:co.amount,due:co.due});co.ls.forEach(([m,l])=>{m.s[nid]=l>0?(l===co.amount?{}:{amt:l}):{waived:true}})}
+      toast(co?'New round started. Still owed kept.':'New round started')}}
   save();render();closeDlg('colDlg');
 };
 $('colDel').onclick=()=>{

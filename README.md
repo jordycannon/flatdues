@@ -15,6 +15,7 @@ FlatDues helps small clubs, teams and groups collect dues. Add your members, sen
 - ✅ Pay in parts: split any collection into 2–4 parts, each with its own due date
 - ✅ Early-bird price: members who pay by a date you pick pay less, and pay links switch to the full price by themselves after it
 - ✅ Chip in extra: turn it on and pay pages offer optional +$5, +$10 or +$20 for the club
+- ✅ Keep what's still owed: when you start a new round, members who didn't finish paying keep that amount on their pay link
 - ✅ Share who's paid: a view-only page for the group chat or a co-leader (no emails or pay links included)
 - ✅ Bulk roster: upload a CSV or paste a list with amounts, then select several members to change their rate or mark them paid
 - 💸 Money goes straight to the organizer, never through FlatDues
