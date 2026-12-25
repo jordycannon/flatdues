@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Split Road Trip Costs With Friends (Gas, Lodging and Food) | FlatDues</title>
+<meta name="description" content="How to split road trip costs with friends: what to share, whether the driver pays for gas, a worked example where different people paid for different things, settling up in the fewest payments, and fixes for common problems.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/how-to-split-road-trip-costs.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=seo-split-road-trip">Open app →</a></nav>
+<h1>How to Split Road Trip Costs With Friends</h1>
+<p class="sub">Gas, the Airbnb, groceries and that one big dinner: what to share, whether the driver pays for gas, a full worked example where different people paid for different things, and how to settle up in as few payments as possible.</p>
+<article class="guide">
+<p>On a road trip, the money rarely goes the simple way. One person drives, another books the place, someone grabs groceries, someone else gets dinner. By the drive home nobody knows who's ahead, and the person who paid the most is too polite to bring it up. Splitting the trip fairly takes three things: <b>agreeing on the rules before you leave</b>, <b>writing down every shared cost as it happens</b>, and <b>settling up once at the end</b>.</p>
+
+<h2>1. Agree on the rules before you leave</h2>
+<p>Five minutes in the group chat before the trip saves a lot of awkwardness after. Decide:</p>
+<ul>
+<li><b>What's shared:</b> usually gas, tolls, parking, the place you stay, groceries and group meals.</li>
+<li><b>What's not:</b> usually souvenirs, snacks people buy for themselves, and anything only one person uses.</li>
+<li><b>Drinks:</b> if some people drink and some don't, keep alcohol off the shared list. Whoever drinks splits it between them.</li>
+<li><b>The driver:</b> does the driver pay a share of the gas? (See section 4.)</li>
+<li><b>Who keeps track:</b> pick one person to write everything down. It doesn't have to be the person who pays the most.</li>
+</ul>
+
+<h2>2. Write it down as you go</h2>
+<p>Don't try to remember it all on the last day. Every time someone pays for something shared, add one line to a shared note or the group chat: <b>who paid, what it was, how much</b>.</p>
+<div class="box"><pre>Maya – gas – $48
+Leo – Airbnb 2 nights – $380
+Sam – groceries – $84
+Priya – dinner Fri – $120
+Maya – gas – $48
+Maya – tolls + parking – $20</pre></div>
+<p>Snap a photo of each receipt too. If a number gets questioned later, you have it.</p>
+
+<h2>3. Worked example: four friends, three days</h2>
+<p>Here's the list above, added up. These are made-up numbers, so swap in your own:</p>
+<div class="box"><b>Who paid what</b><ul style="margin:6px 0 0"><li>Maya (drove): gas $96 + tolls and parking $20 = <b>$116</b></li><li>Leo: Airbnb = <b>$380</b></li><li>Sam: groceries = <b>$84</b></li><li>Priya: dinner = <b>$120</b></li></ul><p style="margin:10px 0 0"><b>Whole trip: $700</b><br>$700 ÷ 4 = <b>$175 each</b></p></div>
+<p>Now compare what each person paid with their $175 share:</p>
+<div class="box">Maya paid $116, so she owes <b>$59</b><br>Leo paid $380, so he's owed <b>$205</b><br>Sam paid $84, so he owes <b>$91</b><br>Priya paid $120, so she owes <b>$55</b><br><br>Check: $59 + $91 + $55 = $205 ✓</div>
+
+<h3>Settle up in the fewest payments</h3>
+<p>You don't need everyone paying everyone. Just send money to whoever is owed:</p>
+<div class="box"><b>Sam → Leo: $91</b><br><b>Maya → Leo: $59</b><br><b>Priya → Leo: $55</b><br><br>3 payments and everyone is even.</div>
+<p>With more people and more receipts, it gets harder to do in your head. The <a href="./who-owes-who-calculator.html">who owes who calculator</a> takes the list of who paid what and gives you the shortest set of payments, plus a message for the group chat.</p>
+
+<h2>4. Gas: how to split it, and does the driver pay?</h2>
+<p>If you kept the gas receipts, just use the real total. If you didn't, work it out: <b>miles driven ÷ the car's MPG × the price per gallon</b>. For example, 600 miles ÷ 30 MPG = 20 gallons, and 20 × $3.50 = $70. The <a href="./gas-money-calculator.html">gas money calculator</a> does this for you, with tolls and parking.</p>
+<p>Then decide about the driver. Both ways are fair, as long as you agree before you go:</p>
+<ul>
+<li><b>Everyone splits gas, driver included.</b> Simple, and normal when it's everyone's trip.</li>
+<li><b>Driver rides free.</b> The riders split the gas and tolls between them. This is a kind way to thank the person putting miles on their car and doing all the driving.</li>
+</ul>
+<div class="box">Same trip, driver rides free:<br>Gas + tolls $116 ÷ 3 riders = $38.67 each<br>Everything else $584 ÷ 4 = $146 each<br><br>Maya's share: <b>$146</b><br>Leo, Sam and Priya: $146 + $38.67 = <b>about $184.67 each</b></div>
+
+<h2>5. A message you can copy</h2>
+<div class="box"><pre>Trip total came to $700, so it's $175 each 🚗
+To settle up:
+Sam → Leo $91
+Maya → Leo $59
+Priya → Leo $55
+Receipts are in the note if you want to check. Can we square up by Sunday? Thanks for a great trip!</pre></div>
+
+<h2>6. Common problems (and fair fixes)</h2>
+<h3>Someone came for only part of the trip</h3>
+<p>Split the place you stayed by nights, not by people. If the Airbnb was $380 for 2 nights and one person stayed just 1 night, count "person-nights": 3 people × 2 nights + 1 × 1 night = 7. $380 ÷ 7 = $54.29 per night, so the one-night person pays $54.29 and the others pay $108.57. Groceries and gas can still split evenly. <a href="./how-to-split-a-cabin-rental.html">How to split a cabin rental</a> has more on this.</p>
+<h3>Someone didn't eat the group dinner</h3>
+<p>Take them out of that one cost. Split the dinner between the people who ate, and keep everything else even.</p>
+<h3>One person booked the place months ago</h3>
+<p>Don't make them wait until after the trip. Ask everyone to pay their share of the place when it's booked, then split the rest at the end.</p>
+<h3>Someone is slow to pay</h3>
+<p>Send one friendly message to just that person, with the exact amount and a pay link. Make links with the amount filled in using the <a href="./payment-link-generator.html">free payment link generator</a>, so paying is one tap.</p>
+<h3>Some people paid cash</h3>
+<p>That's fine. Cash counts the same as Venmo. Add it to the list like any other payment.</p>
+
+<h2>7. Quick checklist</h2>
+<ol>
+<li>Agree on what's shared and if the driver pays for gas.</li>
+<li>Pick one person to keep the list.</li>
+<li>Add each shared cost the moment it's paid: who, what, how much.</li>
+<li>Collect the big booking before the trip.</li>
+<li>At the end, add it up and work out each person's share.</li>
+<li>Settle up in the fewest payments, with pay links.</li>
+</ol>
+<p>Just splitting one dinner? The <a href="./bill-split-calculator.html">split the bill calculator</a> splits it by what each person ordered, with tax and tip. Splitting a gift for someone? See <a href="./how-to-split-a-group-gift.html">how to split a group gift</a>.</p>
+</article>
+<div class="cta" style="margin-bottom:10px">
+  <h3>Free tools for a road trip</h3>
+  <a class="btn" href="./who-owes-who-calculator.html?ref=seo-split-road-trip">Who owes who</a>
+  <a class="btn alt" href="./gas-money-calculator.html?ref=seo-split-road-trip">Gas money</a>
+  <a class="btn alt" href="./payment-link-generator.html?ref=seo-split-road-trip">Payment links</a>
+</div>
+<div class="cta">
+  <h3>Same crew, trip after trip? Stop chasing everyone 💸</h3>
+  <p>FlatDues gives each person their own pay link (Venmo, PayPal, Cash App or Zelle), lets you set a different amount for anyone, and shows you who's paid at a glance, so you only remind the people who still owe.</p>
+  <a class="btn" href="./app.html?ref=seo-split-road-trip">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./who-owes-who-calculator.html">Who owes who calculator<span>Settle up in the fewest payments</span></a><a href="./gas-money-calculator.html">Gas money calculator<span>Split gas for a road trip or carpool</span></a><a href="./split-group-cost-calculator.html">Split a group cost calculator<span>Courts, fields, cabins and gifts</span></a><a href="./bill-split-calculator.html">Split the bill calculator<span>Dinner with tax and tip</span></a><a href="./how-to-split-a-cabin-rental.html">Split a cabin rental<span>Evenly, by nights or by room</span></a><a href="./club-dues-guides.html">More guides<span>Group costs, clubs and teams</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
