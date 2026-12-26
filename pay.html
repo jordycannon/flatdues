@@ -88,7 +88,7 @@ if(!d||!d.c||!d.a||!d.p||(!poster&&!d.m)){$('bad').classList.remove('hide')}else
   const lfItems=items.length>1?items.filter(i=>i.lf):(d.lf?[d]:[]);
   if(lfItems.length){const p=document.createElement('p');p.className='lf';
     const inn=lfItems.filter(i=>i.li),soon=lfItems.filter(i=>!i.li),sum=a=>a.reduce((t,i)=>t+Math.round(i.lf),0);
-    const t=[inn.length?`⏰ Includes a $${sum(inn)} late fee${items.length<2?` (it was due ${ebDay(d.lu)})`:''}.`:'',
+    const t=[inn.length?`⏰ Includes a $${sum(inn)} late fee.`:'',
       soon.length?`${inn.length?'':'⏰ '}Pay by ${ebDay(soon.map(i=>i.lu).sort()[0])} to skip a $${sum(soon)} late fee.`:''];
     p.textContent=t.filter(Boolean).join(' ');$('pAmt').after(p)}
   if(Number(d.t)>amt){const p=document.createElement('p');p.className='mut';p.style.fontSize='14px';p.textContent=`$${Math.round(d.t-amt)} left for later parts after this one.`;$('pAmt').after(p)}
