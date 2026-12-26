@@ -6,7 +6,7 @@
 <title>Pay your dues · FlatDues</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>.wrap{max-width:460px}.items{margin:12px 0 4px}.items .row{padding:10px 0;font-size:15px}.items small{display:block;color:var(--mut);font-size:13px}.method{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.xt{margin:16px 0 2px;padding-top:14px;border-top:1px solid #eef2e8}.xt p{font-size:14px;font-weight:600;color:var(--g8);margin-bottom:8px}.xt div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.xt button{font:inherit;font-weight:600;font-size:14px;padding:10px 4px;border-radius:10px;border:1.5px solid var(--g2);background:#fff;color:var(--g8);cursor:pointer}.xt button.on{background:var(--g6);border-color:var(--g6);color:#fff}.xt small{display:block;color:var(--mut);font-size:13px;margin-top:8px}.eb{background:#fff7d6;color:#6b4e00;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;margin:8px 0 4px}</style>
+<style>.wrap{max-width:460px}.items{margin:12px 0 4px}.items .row{padding:10px 0;font-size:15px}.items small{display:block;color:var(--mut);font-size:13px}.method{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.xt{margin:16px 0 2px;padding-top:14px;border-top:1px solid #eef2e8}.xt p{font-size:14px;font-weight:600;color:var(--g8);margin-bottom:8px}.xt div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.xt button{font:inherit;font-weight:600;font-size:14px;padding:10px 4px;border-radius:10px;border:1.5px solid var(--g2);background:#fff;color:var(--g8);cursor:pointer}.xt button.on{background:var(--g6);border-color:var(--g6);color:#fff}.xt small{display:block;color:var(--mut);font-size:13px;margin-top:8px}.lf{background:#fdecea;color:#8a1f11;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;margin:8px 0 4px}.eb{background:#fff7d6;color:#6b4e00;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:500;margin:8px 0 4px}</style>
 <link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
@@ -55,7 +55,9 @@ const items=d&&Array.isArray(d.x)?d.x.filter(i=>i&&typeof i.r==='string'&&Number
 const isDay=u=>/^\d{4}-\d{2}-\d{2}$/.test(u||'');
 function ebFix(o){const off=Math.round(Number(o.eo));if(!(off>0)||!isDay(o.eb)){delete o.eo;return}if(today()>o.eb){o.a=Math.round(Number(o.a))+off;delete o.eo}}
 function ebDay(u){return new Date(u+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}
-if(d){if(items.length>1)items.forEach(ebFix);else ebFix(d)}
+// Late fee: o.lf dollars once o.lu has passed. o.li=1 means it's already in the amount.
+function lfFix(o){const f=Math.round(Number(o.lf));if(!(f>0)||!isDay(o.lu)){delete o.lf;delete o.li;return}if(!o.li&&today()>o.lu){o.a=Math.round(Number(o.a))+f;o.li=1}}
+if(d){if(items.length>1)items.forEach(i=>{ebFix(i);lfFix(i)});else{ebFix(d);lfFix(d)}}
 if(d&&items.length>1)d.a=items.reduce((a,i)=>a+Math.round(i.a),0);
 // QR poster links (d.q) are for the whole club: no member name, so the payer types it in
 const poster=!!(d&&d.q&&!d.m);
@@ -83,6 +85,12 @@ if(!d||!d.c||!d.a||!d.p||(!poster&&!d.m)){$('bad').classList.remove('hide')}else
     p.textContent=items.length<2?`🐦 Early-bird price: pay by ${ebDay(d.eb)} and save $${Math.round(d.eo)}. After that it's $${amt+Math.round(d.eo)}.`
       :`🐦 Includes early-bird prices: pay by ${ebDay(ebItems.map(i=>i.eb).sort()[0])} to save $${ebItems.reduce((a,i)=>a+Math.round(i.eo),0)}.`;
     $('pAmt').after(p)}
+  const lfItems=items.length>1?items.filter(i=>i.lf):(d.lf?[d]:[]);
+  if(lfItems.length){const p=document.createElement('p');p.className='lf';
+    const inn=lfItems.filter(i=>i.li),soon=lfItems.filter(i=>!i.li),sum=a=>a.reduce((t,i)=>t+Math.round(i.lf),0);
+    const t=[inn.length?`⏰ Includes a $${sum(inn)} late fee${items.length<2?` (it was due ${ebDay(d.lu)})`:''}.`:'',
+      soon.length?`${inn.length?'':'⏰ '}Pay by ${ebDay(soon.map(i=>i.lu).sort()[0])} to skip a $${sum(soon)} late fee.`:''];
+    p.textContent=t.filter(Boolean).join(' ');$('pAmt').after(p)}
   if(Number(d.t)>amt){const p=document.createElement('p');p.className='mut';p.style.fontSize='14px';p.textContent=`$${Math.round(d.t-amt)} left for later parts after this one.`;$('pAmt').after(p)}
   // Chip in extra (d.xt): optional amount on top of the dues
   let ex=0;
