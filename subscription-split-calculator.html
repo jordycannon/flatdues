@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription Split Calculator: Split a Family Plan Fairly | FlatDues</title>
+<meta name="description" content="Free subscription split calculator: split a family or shared plan (music, streaming, cloud storage, apps) between friends or family. See what each person owes per month or per year, with tax, pay links and a message to send.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/subscription-split-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.people{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.2fr 1fr 40px;gap:8px;align-items:center}
+.prow button{height:44px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-size:18px;color:var(--mut);cursor:pointer}
+.add{margin-top:10px;padding:10px 16px;border:1px dashed var(--g4);background:var(--g1);border-radius:999px;font:inherit;font-weight:700;color:var(--g8);cursor:pointer}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.res{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.res th{text-align:left;color:var(--g2);font-weight:600;font-size:13px;padding:4px 0}
+.res th:not(:first-child),.res td:not(:first-child){text-align:right}
+.res td{padding:7px 0;border-top:1px solid rgba(255,255,255,.15)}
+.res td:last-child{font-weight:800}
+.res td a{color:var(--g2);font-size:13px;font-weight:600}
+.big{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.tones button{min-height:44px}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:44px;padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.seg button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=sub-split">Open app →</a></nav>
+<h1>Subscription Split Calculator</h1>
+<p class="sub">Sharing a family plan for music, streaming, cloud storage or an app? Type the price and how many people share it. You'll see what each person owes per month or per year, plus pay links and a message to send.</p>
+<div class="card">
+  <label for="what">What plan is it?</label><input id="what" value="Family music plan" maxlength="60">
+  <div class="row">
+    <div><label for="price">Plan price ($)</label><input id="price" type="number" min="0" step="0.01" value="19.99" inputmode="decimal"></div>
+    <div><label>The plan is billed</label><div class="seg" id="bill"><button type="button" data-v="1" class="on">Monthly</button><button type="button" data-v="12">Yearly</button></div></div>
+  </div>
+  <div class="row">
+    <div><label for="people">People sharing (with you)</label><input id="people" type="number" min="1" max="12" step="1" value="5" inputmode="numeric"></div>
+    <div><label for="tax">Tax on the bill (%, optional)</label><input id="tax" type="number" min="0" max="30" step="0.1" value="0" inputmode="decimal"></div>
+  </div>
+  <label>Do you (the person paying the plan) pay a share?</label>
+  <div class="seg" id="own"><button type="button" data-v="1" class="on">Yes, split with everyone</button><button type="button" data-v="0">No, I just collect</button></div>
+  <div class="row">
+    <div><label for="every">Collect from everyone</label><select id="every"><option value="1" selected>Every month</option><option value="3">Every 3 months</option><option value="6">Every 6 months</option><option value="12">Once a year</option></select></div>
+    <div><label for="round">Round each share</label><select id="round"><option value="0.01" selected>Up to the next cent</option><option value="0.5">Up to the next 50¢</option><option value="1">Up to the next $1</option></select></div>
+  </div>
+  <label for="venmo">Your Venmo username (optional, for pay links)</label><input id="venmo" placeholder="your-venmo-name">
+  <div class="result" id="out">
+    <div class="small" id="lbl">Each person pays you</div>
+    <div class="big" id="share">$0</div>
+    <div class="small" id="detail"></div>
+    <table class="drop"><tbody id="drop"></tbody></table>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+  </div>
+</div>
+<article class="guide">
+<h2>How the math works</h2>
+<p>Turn the plan into a monthly price (a yearly plan ÷ 12), add any tax, then divide by the number of people paying. Multiply by the number of months you collect at once.</p>
+<div class="box"><b>Example: a $19.99-a-month family plan, 5 people</b><br>$19.99 ÷ 5 = $3.998, so <b>$4.00 each per month</b> (rounded up to the next cent)<br>Collect every 3 months: $3.998 × 3 = $11.994, so <b>$12.00 each</b><br>Collect once a year: $3.998 × 12 = $47.976, so <b>$47.98 each</b><br><br>4 other people × $4.00 = $16.00 back to you each month, and your own share is the rest.</div>
+<p>Shares are always rounded <b>up</b>, so the plan is covered and the person paying it is never short a few cents.</p>
+<h2>Monthly or yearly?</h2>
+<p>Some plans offer a yearly price that works out cheaper per month than paying monthly. If your group is sure to stick together for the year, the yearly plan plus collecting once a year can save everyone money and saves you from chasing small payments 12 times. If people come and go, monthly is easier: nobody pays for months they won't use.</p>
+<h2>Collect every month, or up front?</h2>
+<p>Small monthly payments are easy to forget, so many groups collect every 3 or 6 months instead. It's fewer reminders for you and fewer payments for them. Collecting a whole year up front is the least work, but agree on what happens if someone leaves early (see below).</p>
+<h2>Should the person paying the plan pay a share?</h2>
+<p>Usually yes: it's their plan too, so it splits evenly between everyone. Pick "No, I just collect" if you're buying the plan for others, like a parent covering a family plan where the kids chip in, or if you only set it up as a favor.</p>
+<h2>Someone wants to leave, or the price goes up</h2>
+<p>If someone leaves partway through a period they paid for, the fair fix is to give back the full months they won't use. If the plan's price goes up, just update the price here and send everyone the new amount before the next collection. Also check your plan's own rules about who can join: some family plans are only for people who live in the same home.</p>
+</article>
+<div class="cta">
+  <h3>Collecting every month? Let FlatDues chase it for you 💸</h3>
+  <p>FlatDues gives each person their own pay page (Venmo, PayPal, Cash App or Zelle), shows who's paid at a glance, and sends one-tap reminders to just the people who haven't, so a shared plan doesn't turn into a monthly chore.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=sub-split">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./split-group-cost-calculator.html">Split a group cost calculator<span>Courts, fields, cabins and gifts</span></a><a href="./rent-split-calculator.html">Rent split calculator<span>Roommates with different-sized rooms</span></a><a href="./how-to-split-utilities-with-roommates.html">Split utilities with roommates<span>Electric, water, internet and move-outs</span></a><a href="./who-owes-who-calculator.html">Who owes who calculator<span>Settle up in the fewest payments</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./bill-split-calculator.html">Split the bill calculator<span>Dinner with tax and tip</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const PER={1:'month',3:'3 months',6:'6 months',12:'year'};
+let bill=1,own=1;
+function seg(id,set){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{set(+b.dataset.v);document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));build()})}
+function up(x,step){return Math.ceil(Math.round(x*1e6)/1e6/step-1e-9)*step}
+function build(){
+  const price=num('price'),tax=Math.min(30,num('tax'));
+  const n=Math.max(1,Math.min(12,Math.round(num('people'))||1));
+  const every=+$('every').value,step=+$('round').value;
+  const monthly=price/bill*(1+tax/100);
+  const others=n-1,payers=own?n:others;
+  const perMonth=payers>0?monthly/payers:0;
+  const share=Math.round(up(perMonth*every,step)*100)/100;
+  const what=$('what').value.trim()||'Shared plan',vn=$('venmo').value.trim().replace(/^@/,'');
+  const per=PER[every];
+  const link='https://venmo.com/'+encodeURIComponent(vn)+'?txn=pay&amount='+share.toFixed(2)+'&note='+encodeURIComponent(what+' ('+(every===1?'this month':per)+')');
+  $('lbl').textContent='Each person pays you, every '+per;
+  if(others<1){$('share').textContent=money(0);$('detail').textContent='Add at least one more person to split the plan.';}
+  else{$('share').textContent=money(share);$('detail').textContent=others+' '+(others>1?'people':'person')+' × '+money(share)+' = '+money(share*others)+' back to you every '+per+(own?' · your own share is about '+money(perMonth*every):' · you pay nothing yourself');}
+  const rows=[['Plan cost per month',money(monthly)],['Plan cost per year',money(monthly*12)],['Split between',payers+' '+(payers===1?'person':'people')],['Each person, per month',money(perMonth)],['Each person, per year',money(perMonth*12)]];
+  if(tax)rows.splice(0,0,['Tax included',tax+'%']);
+  const tb=$('drop');tb.replaceChildren();
+  rows.forEach(([a,b])=>{const tr=document.createElement('tr');[a,b].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)});
+  $('msg').textContent=others<1||!price?'':what+': it\'s '+money(monthly)+' a month'+(tax?' with tax':'')+', split '+payers+' ways.\nThat\'s '+money(share)+' each '+(every===1?'per month':'every '+per)+'.'+(vn?'\nPay here: '+link:'')+'\nThanks! 🎧';
+  $('useIt').href='./app.html?ref=sub-split'+(share>0?'&amount='+Math.ceil(share):'')+'&club='+encodeURIComponent(what);
+}
+seg('bill',v=>bill=v);seg('own',v=>own=v);
+['what','price','people','tax','every','round','venmo'].forEach(id=>$(id).addEventListener('input',build));
+async function copyMsg(){const btn=$('copyMsg'),o=btn.textContent;try{await navigator.clipboard.writeText($('msg').textContent);btn.textContent='Copied ✓'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}
+$('copyMsg').onclick=copyMsg;
+build();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

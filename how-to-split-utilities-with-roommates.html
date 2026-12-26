@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Split Utilities With Roommates (Electric, Water, Internet) | FlatDues</title>
+<meta name="description" content="How to split utilities with roommates: evenly or by usage, whose name the bills go in, a worked example, splitting by days when someone moves in or out mid-month, a message to copy, and fair fixes for common problems.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/how-to-split-utilities-with-roommates.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=seo-split-utilities">Open app →</a></nav>
+<h1>How to Split Utilities With Roommates</h1>
+<p class="sub">Electric, gas, water, trash and internet: how to split them evenly or fairly by usage, whose name the bills go in, what to do when someone moves in or out mid-month, and how to get paid back without awkward texts.</p>
+<article class="guide">
+<p>Rent is easy: it's the same every month. Utilities aren't. The electric bill jumps in summer, the gas bill jumps in winter, and usually one person has every account in their name and pays it all up front. Splitting utilities fairly comes down to four things: <b>deciding how you'll split before the first bill</b>, <b>spreading out whose name the bills are in</b>, <b>one simple monthly routine</b>, and <b>a rule for the weird months</b> (someone moving in, moving out, or away for a while).</p>
+
+<h2>1. List the bills and who pays each one</h2>
+<p>Write down every shared bill, about what it costs, and whose name it's in. A typical list:</p>
+<div class="box"><pre>Electric – in Alex's name – changes every month
+Gas (heat, stove) – in Alex's name – higher in winter
+Water + trash – in Bea's name – about the same each month
+Internet – in Cam's name – same every month</pre></div>
+<p>Try not to put every bill in one person's name. If one roommate carries all of it, they're lending everyone money every month, and they're the one stuck if someone leaves without paying. Spreading the accounts out means everyone has some skin in the game.</p>
+<p>Not shared: streaming accounts only one person watches, someone's own phone plan, and anything only one person uses. Agree on that up front too.</p>
+
+<h2>2. Pick how you'll split</h2>
+<p>There are three common ways. Any of them is fair if everyone agrees before the first bill:</p>
+<ul>
+<li><b>Evenly by person.</b> Add up the bills and divide by the number of roommates. This is the simplest and what most roommates do, because everyone uses the kitchen, the heat and the Wi-Fi.</li>
+<li><b>By days lived there.</b> For the months someone moves in or out, split by how many days each person actually lived there that month (see section 5).</li>
+<li><b>Even, plus a flat extra.</b> If one person clearly uses a lot more, like running a space heater or AC all day in their room, or working from home every day, they pay a small agreed flat amount on top, and the rest splits evenly. A flat amount you agree on once beats arguing about it every month.</li>
+</ul>
+<p>If a couple shares a room, decide whether they count as one share or two. Two shares is usually fairest for utilities, since two people shower, cook and charge phones. (Rent is different. The <a href="./rent-split-calculator.html">rent split calculator</a> handles couples, room sizes and private bathrooms.)</p>
+
+<h2>3. A monthly routine that works</h2>
+<ol>
+<li>Whoever's name a bill is in pays it on time (autopay helps).</li>
+<li>Once a month, on the same day, they post the bill total and a photo or screenshot of it in the group chat.</li>
+<li>Everyone pays their share within a few days.</li>
+</ol>
+<p>Even simpler: settle all the utilities <b>once a month, together</b>, instead of one payment per bill. Add up every bill from that month, work out what each person owes in total, and send as few payments as possible.</p>
+
+<h2>4. Worked example: three roommates, one month</h2>
+<p>These are made-up numbers, so swap in your own bills:</p>
+<div class="box"><b>This month's bills</b><ul style="margin:6px 0 0"><li>Electric $96 – Alex paid</li><li>Gas $45 – Alex paid</li><li>Water + trash $54 – Bea paid</li><li>Internet $60 – Cam paid</li></ul><p style="margin:10px 0 0"><b>Total: $255</b><br>$255 ÷ 3 = <b>$85 each</b></p></div>
+<p>Now compare what each person already paid with their $85 share:</p>
+<div class="box">Alex paid $141, so he's owed <b>$56</b><br>Bea paid $54, so she owes <b>$31</b><br>Cam paid $60, so he owes <b>$25</b><br><br>Check: $31 + $25 = $56 ✓</div>
+<div class="box"><b>Bea → Alex: $31</b><br><b>Cam → Alex: $25</b><br><br>2 payments and everyone is even for the month.</div>
+<p>If the bills and payers get messy, the <a href="./who-owes-who-calculator.html">who owes who calculator</a> takes the list of who paid what and gives you the fewest payments, plus a message for the group chat.</p>
+
+<h2>5. Someone moved in or out mid-month</h2>
+<p>Split that month's bills by <b>days lived there</b>, not by people. Count "person-days": add up how many days each roommate lived there that month, then divide.</p>
+<div class="box"><b>Example:</b> next month's bills come to $280. It's a 30-day month, and Cam moved out on the 10th.<br><br>Alex: 30 days · Bea: 30 days · Cam: 10 days = 70 person-days<br>$280 ÷ 70 = $4 per person-day<br><br>Alex: 30 × $4 = <b>$120</b><br>Bea: 30 × $4 = <b>$120</b><br>Cam: 10 × $4 = <b>$40</b><br>Check: $120 + $120 + $40 = $280 ✓</div>
+<p>Some roommates split internet evenly by the month no matter what, because it costs the same whether you're there or not. Either way is fine, just pick one before it comes up.</p>
+
+<h2>6. A message you can copy</h2>
+<div class="box"><pre>Utilities for this month came to $255, so it's $85 each 💡
+Electric $96 + gas $45 (Alex), water $54 (Bea), internet $60 (Cam)
+To settle up:
+Bea → Alex $31
+Cam → Alex $25
+Screenshots of the bills are above. Can we square up by Friday? Thanks!</pre></div>
+
+<h2>7. Common problems (and fair fixes)</h2>
+<h3>The bill is way higher one month</h3>
+<p>That's normal for electric in summer and gas in winter. Still split it the way you agreed. If big swings are hard for someone, ask the utility company whether they offer budget or average billing, which spreads the cost more evenly across the year. Or everyone pays a set amount each month, and you even it out every few months against the real bills.</p>
+<h3>Someone was away for a few weeks</h3>
+<p>Agree on this before it happens. A common rule: fixed bills like internet stay split evenly, and bills that depend on use, like electric, can be split by days for that month. Short trips of a few days usually don't count.</p>
+<h3>A partner or friend basically lives there</h3>
+<p>If someone stays over most nights, it's fair to ask the roommate they're visiting to pay a bit more, like a flat few dollars a month toward utilities. Bring it up kindly and early, before anyone gets annoyed.</p>
+<h3>There was a deposit to set up an account</h3>
+<p>Split the deposit when it's paid, and agree that whoever is on the account gets it back when you move out and pays everyone back their part.</p>
+<h3>Someone is always late paying</h3>
+<p>Send one friendly message to just that person with the exact amount and a pay link, so paying is one tap. Make links with the amount filled in using the <a href="./payment-link-generator.html">free payment link generator</a>.</p>
+
+<h2>8. Quick checklist</h2>
+<ol>
+<li>List every shared bill and whose name it's in.</li>
+<li>Spread the accounts between roommates if you can.</li>
+<li>Agree on the split: even, or even plus a flat extra.</li>
+<li>Agree on the move-in, move-out and away-for-weeks rules.</li>
+<li>Settle all utilities once a month, on the same day.</li>
+<li>Send pay links so people pay right away.</li>
+</ol>
+<p>Splitting the rent too? Use the <a href="./rent-split-calculator.html">rent split calculator</a> for different-sized rooms, a private bathroom or a couple. It can add utilities to each person's monthly total.</p>
+</article>
+<div class="cta" style="margin-bottom:10px">
+  <h3>Free tools for roommates</h3>
+  <a class="btn" href="./rent-split-calculator.html?ref=seo-split-utilities">Rent split</a>
+  <a class="btn alt" href="./who-owes-who-calculator.html?ref=seo-split-utilities">Who owes who</a>
+  <a class="btn alt" href="./payment-link-generator.html?ref=seo-split-utilities">Payment links</a>
+</div>
+<div class="cta">
+  <h3>Same bills every month? Stop chasing your roommates 💸</h3>
+  <p>FlatDues gives each roommate their own pay link (Venmo, PayPal, Cash App or Zelle), lets you set a different amount for anyone, and shows you who's paid at a glance, so you only remind the person who still owes.</p>
+  <a class="btn" href="./app.html?ref=seo-split-utilities">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./rent-split-calculator.html">Rent split calculator<span>Roommates with different-sized rooms</span></a><a href="./who-owes-who-calculator.html">Who owes who calculator<span>Settle up in the fewest payments</span></a><a href="./split-group-cost-calculator.html">Split a group cost calculator<span>Courts, fields, cabins and gifts</span></a><a href="./bill-split-calculator.html">Split the bill calculator<span>Dinner with tax and tip</span></a><a href="./how-to-split-a-cabin-rental.html">Split a cabin rental<span>Evenly, by nights or by room</span></a><a href="./club-dues-guides.html">More guides<span>Group costs, clubs and teams</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
