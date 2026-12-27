@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pizza Party Calculator: How Many Pizzas Do I Need (and Cost Per Person) | FlatDues</title>
+<meta name="description" content="Free pizza party calculator: how many pizzas to order for adults and kids, what it costs with tax, tip and delivery, and what each person owes, with a Venmo pay link and a message to send.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/pizza-party-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.people{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.2fr 1fr 40px;gap:8px;align-items:center}
+.prow button{height:44px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-size:18px;color:var(--mut);cursor:pointer}
+.add{margin-top:10px;padding:10px 16px;border:1px dashed var(--g4);background:var(--g1);border-radius:999px;font:inherit;font-weight:700;color:var(--g8);cursor:pointer}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.res{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.res th{text-align:left;color:var(--g2);font-weight:600;font-size:13px;padding:4px 0}
+.res th:not(:first-child),.res td:not(:first-child){text-align:right}
+.res td{padding:7px 0;border-top:1px solid rgba(255,255,255,.15)}
+.res td:last-child{font-weight:800}
+.res td a{color:var(--g2);font-size:13px;font-weight:600}
+.big{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.tones button{min-height:44px}
+.seg3{grid-template-columns:repeat(3,1fr)!important}
+.res td:first-child{font-weight:600}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:44px;padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.seg button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=pizza-calc">Open app →</a></nav>
+<h1>Pizza Party Calculator</h1>
+<p class="sub">How many pizzas do you need? Type how many adults and kids are coming. You'll get the number of pizzas to order, the total with tax, tip and delivery, and what each person owes, plus a pay link and a message to send.</p>
+<div class="card">
+  <label for="what">What's the party?</label><input id="what" value="Team pizza party" maxlength="60">
+  <div class="row">
+    <div><label for="adults">Adults and teens</label><input id="adults" type="number" min="0" max="500" step="1" value="10" inputmode="numeric"></div>
+    <div><label for="kids">Kids (about 10 and under)</label><input id="kids" type="number" min="0" max="500" step="1" value="12" inputmode="numeric"></div>
+  </div>
+  <label>How hungry is the group?</label>
+  <div class="seg seg3" id="hunger"><button type="button" data-v="-1">Snack</button><button type="button" data-v="0" class="on">Normal meal</button><button type="button" data-v="1">Very hungry</button></div>
+  <p class="hint" id="slh"></p>
+  <div class="row">
+    <div><label for="size">Pizza size</label><select id="size"><option value="6">Medium (about 6 slices)</option><option value="8" selected>Large (about 8 slices)</option><option value="12">Extra large (about 12 slices)</option></select></div>
+    <div><label for="price">Price per pizza ($)</label><input id="price" type="number" min="0" step="0.01" value="15" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="extras">Drinks, sides, plates ($, optional)</label><input id="extras" type="number" min="0" step="0.01" value="20" inputmode="decimal"></div>
+    <div><label for="fees">Tax, tip and delivery (%, optional)</label><input id="fees" type="number" min="0" max="60" step="1" value="20" inputmode="decimal"></div>
+  </div>
+  <label><input type="checkbox" id="spare" style="width:auto;margin-right:8px" checked>Add one extra pizza, just in case</label>
+  <div class="row">
+    <div><label for="payers">Split the cost between</label><input id="payers" type="number" min="1" max="500" step="1" value="12" inputmode="numeric"><p class="hint">e.g. one share per family or per player</p></div>
+    <div><label for="round">Round each share</label><select id="round"><option value="0.01">Up to the next cent</option><option value="1" selected>Up to the next $1</option><option value="5">Up to the next $5</option></select></div>
+  </div>
+  <label for="venmo">Your Venmo username (optional, for a pay link)</label><input id="venmo" placeholder="your-venmo-name">
+  <div class="result" id="out">
+    <div class="small">Order this many pizzas</div>
+    <div class="big" id="pizzas">0</div>
+    <div class="small" id="pdetail"></div>
+    <table class="drop"><tbody id="drop"></tbody></table>
+    <div class="small" style="margin-top:18px">Each person pays</div>
+    <div class="big" id="share">$0</div>
+    <div class="small" id="sdetail"></div>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+  </div>
+</div>
+<article class="guide">
+<h2>How the calculator works</h2>
+<p>It counts slices, not people. For a normal meal it plans on <b>3 slices for each adult or teen</b> and <b>2 for each kid</b>. "Snack" takes one slice off each, and "Very hungry" adds one. These are just starting points: if you know your group eats more, pick a hungrier setting.</p>
+<p>Then it divides the slices by the slices in one pizza and rounds <b>up</b>, because you can't order 4.3 pizzas. Slice counts differ between places, so check the menu. If your large is cut into 10 or 12, pick the size that matches.</p>
+<h2>Worked example: a kids' team party</h2>
+<div class="box"><b>12 players and 10 parents, normal meal, large pizzas at $15</b><br>Kids: 12 × 2 = 24 slices<br>Adults: 10 × 3 = 30 slices<br>Total: 54 slices ÷ 8 per pizza = 6.75, so <b>7 pizzas</b>, plus 1 spare = <b>8 pizzas</b><br><br>Pizzas: 8 × $15 = $120<br>Drinks and plates: $20<br>Tax, tip and delivery at 20%: ($120 + $20) × 0.20 = $28<br><b>Total: $168</b><br><br>Split per player (12 families): $168 ÷ 12 = $14, so <b>$14 each</b></div>
+<h2>Tips for ordering</h2>
+<ul>
+<li><b>Order at least one plain cheese.</b> Kids and picky eaters will go for it, and it's usually the cheapest.</li>
+<li><b>Ask about anyone who can't eat certain foods</b> before you order, and get their pizza labeled.</li>
+<li><b>Big orders take longer.</b> Call ahead for 8 or more pizzas, and ask if they have a deal for large orders.</li>
+<li><b>Count the extras.</b> Drinks, plates, napkins and the delivery tip add up. Put them in so the organizer isn't paying for them alone.</li>
+</ul>
+<h2>Who should pay, and how much?</h2>
+<p>For a team or class party, the easy way is <b>one share per player or per family</b>, even if a few parents eat too. For friends, split it by the people eating. If the coach or the birthday kid is covered, just leave them out of "Split the cost between", and everyone else's share goes up a little.</p>
+<p>Round the share up to a whole dollar. People pay faster when the number is simple, and a few extra dollars covers a bigger tip or one more pizza.</p>
+<h2>Common problems</h2>
+<h3>Some people paid, some didn't</h3>
+<p>Remind only the people who still owe, with the exact amount and a pay link. Sending it to the whole group chat makes the people who already paid feel nagged.</p>
+<h3>The bill came out higher than planned</h3>
+<p>Tell everyone right away ("it was $180 with the tip, so it's $15 each") instead of covering the gap yourself.</p>
+<h3>There's pizza left over</h3>
+<p>That's what the spare is for. If you always have a lot left, uncheck the extra pizza or pick "Snack" next time.</p>
+</article>
+<div class="cta">
+  <h3>Collecting for the team every season? Let FlatDues chase it 💸</h3>
+  <p>FlatDues gives each family their own pay page (Venmo, PayPal, Cash App or Zelle), shows who's paid at a glance, and sends one-tap reminders to just the people who haven't, for pizza parties, team fees or the end-of-season gift.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=pizza-calc">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./split-group-cost-calculator.html">Split a group cost calculator<span>Courts, fields, cabins and gifts</span></a><a href="./bill-split-calculator.html">Split the bill calculator<span>Dinner with tax and tip</span></a><a href="./who-owes-who-calculator.html">Who owes who calculator<span>Settle up in the fewest payments</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./how-to-split-a-group-gift.html">Split a group gift<span>Coworker, teacher or coach gifts</span></a><a href="./dues-for-youth-sports-team.html">Youth sports team dues<span>What to charge and how to collect</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const cnt=id=>Math.max(0,Math.min(500,Math.round(num(id))));
+let hunger=0,payersTouched=false;
+document.querySelectorAll('#hunger button').forEach(b=>b.onclick=()=>{hunger=+b.dataset.v;document.querySelectorAll('#hunger button').forEach(x=>x.classList.toggle('on',x===b));build()});
+function up(x,step){return Math.ceil(Math.round(x*1e6)/1e6/step-1e-9)*step}
+function build(){
+  const a=cnt('adults'),k=cnt('kids'),per=+$('size').value,price=num('price'),extras=num('extras'),fees=Math.min(60,num('fees'));
+  const sa=3+hunger,sk=Math.max(1,2+hunger);
+  $('slh').textContent='Planning on '+sa+' slices per adult and '+sk+' per kid.';
+  const slices=a*sa+k*sk;
+  const base=slices?Math.ceil(slices/per-1e-9):0;
+  const pz=base+($('spare').checked&&base?1:0);
+  const food=pz?pz*price+extras:0,feeAmt=Math.round(food*fees)/100,total=food+feeAmt;
+  if(!payersTouched)$('payers').value=Math.max(1,k||a);
+  const payers=Math.max(1,cnt('payers')||1),step=+$('round').value;
+  const share=total>0?Math.round(up(total/payers,step)*100)/100:0;
+  $('pizzas').textContent=pz+' '+(pz===1?'pizza':'pizzas');
+  $('pdetail').textContent=slices?slices+' slices needed ÷ '+per+' per pizza = '+base+(pz>base?', plus 1 spare':''):'Add at least one person.';
+  const rows=[['Pizzas ('+pz+' × '+money(price)+')',money(pz*price)]];
+  if(extras)rows.push(['Drinks, sides, plates',money(extras)]);
+  if(fees)rows.push(['Tax, tip and delivery ('+fees+'%)',money(feeAmt)]);
+  rows.push(['Total',money(total)]);
+  const tb=$('drop');tb.replaceChildren();
+  rows.forEach(([x,y])=>{const tr=document.createElement('tr');[x,y].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)});
+  $('share').textContent=money(share);
+  const coll=share*payers;
+  $('sdetail').textContent=payers+' × '+money(share)+' = '+money(coll)+(coll-total>0.004?' ('+money(coll-total)+' extra, for a bigger tip or one more pizza)':'');
+  const what=$('what').value.trim()||'Pizza party',vn=$('venmo').value.trim().replace(/^@/,'');
+  const link='https://venmo.com/'+encodeURIComponent(vn)+'?txn=pay&amount='+share.toFixed(2)+'&note='+encodeURIComponent(what+' 🍕');
+  $('msg').textContent=!total?'':what+' 🍕\nWe\'re ordering '+pz+' pizzas'+(extras?' plus drinks':'')+'. It comes to '+money(total)+', so it\'s '+money(share)+' each.'+(vn?'\nPay here: '+link:'')+'\nThanks!';
+  $('useIt').href='./app.html?ref=pizza-calc'+(share>0?'&amount='+Math.ceil(share):'')+'&club='+encodeURIComponent(what);
+}
+$('payers').addEventListener('input',()=>{payersTouched=true});
+['what','adults','kids','size','price','extras','fees','spare','payers','round','venmo'].forEach(id=>$(id).addEventListener('input',build));
+$('spare').addEventListener('change',build);
+async function copyMsg(){const btn=$('copyMsg'),o=btn.textContent;try{await navigator.clipboard.writeText($('msg').textContent);btn.textContent='Copied ✓'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}
+$('copyMsg').onclick=copyMsg;
+build();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
