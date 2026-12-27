@@ -27,6 +27,12 @@
     <div class="xt hide" id="pXt"><p>Want to chip in a little extra for the club?</p><div role="group" aria-label="Add extra"><button class="on" data-x="0" aria-pressed="true">No thanks</button><button data-x="5" aria-pressed="false">+$5</button><button data-x="10" aria-pressed="false">+$10</button><button data-x="20" aria-pressed="false">+$20</button></div><small id="pXtSum">Totally optional. It goes straight to the club.</small></div>
     <div class="links" id="pLinks"></div>
   </div>
+  <div class="card hide" id="pCal">
+    <h2>Paying later?</h2>
+    <p class="mut" id="pCalTxt" style="margin-bottom:12px"></p>
+    <a class="btn ghost full" id="pCalIcs" href="#">📅 Add to Apple or Outlook calendar</a>
+    <a class="btn ghost full" id="pCalG" target="_blank" rel="noopener" style="margin-top:10px">📅 Add to Google Calendar</a>
+  </div>
   <div class="card">
     <h2>Already paid?</h2>
     <p class="mut" style="margin-bottom:12px">Let your organizer know so they can mark you as paid.</p>
@@ -117,6 +123,38 @@ if(!d||!d.c||!d.a||!d.p||(!poster&&!d.m)){$('bad').classList.remove('hide')}else
     // Payment and "I've paid" buttons need a name first, so the organizer knows who paid
     document.addEventListener('click',e=>{const a=e.target.closest('#pLinks a,#pDone');if(a&&!d.m){e.preventDefault();$('pNameErr').textContent='Type your name first, so your organizer knows who paid.';$('pName').focus()}},true);
   }
+  // Calendar reminder: members who can't pay now save the next pay-by date to their phone's calendar.
+  // Picks the earliest date still ahead: early-bird deadline, late-fee deadline or due date.
+  (function(){
+    const t=today(),src=items.length>1?items:[d],c=[];
+    src.forEach(o=>{
+      if(o.eo&&isDay(o.eb)&&o.eb>t)c.push({u:o.eb,w:'early'});
+      if(o.lf&&!o.li&&isDay(o.lu)&&o.lu>t)c.push({u:o.lu,w:'late'});
+      if(isDay(o.u)&&o.u>t)c.push({u:o.u,w:'due'});
+    });
+    if(!c.length)return;
+    c.sort((a,b)=>a.u<b.u?-1:a.u>b.u?1:0);
+    const pick=c[0],day=pick.u,nd=new Date(day+'T12:00:00');nd.setDate(nd.getDate()+1);
+    const z=n=>String(n).padStart(2,'0'),ymd=x=>x.replace(/-/g,''),next=`${nd.getFullYear()}${z(nd.getMonth()+1)}${z(nd.getDate())}`;
+    const why=pick.w==='early'?' so you still get the early-bird price':pick.w==='late'?' so you skip the late fee':'';
+    $('pCalTxt').textContent=`Save a reminder to pay by ${ebDay(day)}${why}. Your phone reminds you the day before, and the reminder links back to this page.`;
+    const title=`Pay ${items.length>1?'dues':d.r} for ${d.c}`,link=location.href,
+      body=`Pay here: ${link}\n\nSent with FlatDues.`;
+    const icsEsc=v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+    // Fold long lines at 75 bytes (ICS rule); pay links are long
+    const fold=l=>{const b=new TextEncoder();let out='',cur='';for(const ch of l){if(b.encode(cur+ch).length>(out?74:75)){out+=(out?'\r\n ':'')+cur;cur=ch}else cur+=ch}return out+(out?'\r\n ':'')+cur};
+    const n=new Date(),stamp=n.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FlatDues//Pay reminder//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+      `UID:${ymd(day)}-${Math.random().toString(36).slice(2,10)}@flatdues`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(day)}`,`DTEND;VALUE=DATE:${next}`,
+      `SUMMARY:${icsEsc(title)}`,`DESCRIPTION:${icsEsc(body)}`,`URL:${link}`,'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(title)}`,'TRIGGER:-PT15H','END:VALARM','END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
+    $('pCalIcs').onclick=e=>{e.preventDefault();
+      const f=new File([ics],'pay-reminder.ics',{type:'text/calendar'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='pay-reminder.ics';document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+    $('pCalG').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+ymd(day)+'/'+next+'&details='+encodeURIComponent(body);
+    $('pCal').classList.remove('hide');
+  })();
   $('good').classList.remove('hide');
 }
 </script>
