@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split Calculator: Rent, Dinner, Gas, Pizza, Trips and More | FlatDues</title>
+<meta name="description" content="What are you splitting? Pick rent, dinner, gas, pizza, subscriptions, a trip or a group gift and get the right free split calculator. Or split any total evenly right here.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/split-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.people{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.2fr 1fr 40px;gap:8px;align-items:center}
+.prow button{height:44px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-size:18px;color:var(--mut);cursor:pointer}
+.add{margin-top:10px;padding:10px 16px;border:1px dashed var(--g4);background:var(--g1);border-radius:999px;font:inherit;font-weight:700;color:var(--g8);cursor:pointer}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.res{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.res th{text-align:left;color:var(--g2);font-weight:600;font-size:13px;padding:4px 0}
+.res th:not(:first-child),.res td:not(:first-child){text-align:right}
+.res td{padding:7px 0;border-top:1px solid rgba(255,255,255,.15)}
+.res td:last-child{font-weight:800}
+.res td a{color:var(--g2);font-size:13px;font-weight:600}
+.big{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.tones button{min-height:44px}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:44px;padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.seg button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+<style>
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 24px}
+.pick a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:16px;padding:16px 14px;color:var(--g8);text-decoration:none}
+.pick a:hover,.pick a:focus-visible{border-color:var(--g4);outline:none;background:var(--g1)}
+.pick i{display:block;font-style:normal;font-size:28px;line-height:1.2}.pick b{display:block;font-size:17px;margin-top:4px}.pick span{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
+@media(max-width:560px){.pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=split-hub">Open app →</a></nav>
+<h1>What are you splitting?</h1>
+<p class="sub">Tap one and you'll land on the calculator made for it. They're all free, with no sign-up.</p>
+<div class="pick"><a href="./rent-split-calculator.html"><i aria-hidden="true">🏠</i><b>Rent</b><span>By room size, couples or own bathroom</span></a><a href="./bill-split-calculator.html"><i aria-hidden="true">🍽️</i><b>Dinner</b><span>By what each person ordered, with tax and tip</span></a><a href="./gas-money-calculator.html"><i aria-hidden="true">⛽</i><b>Gas</b><span>Road trips and carpools</span></a><a href="./pizza-party-calculator.html"><i aria-hidden="true">🍕</i><b>Pizza</b><span>How many to order and the cost each</span></a><a href="./subscription-split-calculator.html"><i aria-hidden="true">🎧</i><b>Subscriptions</b><span>Family plans, per month or year</span></a><a href="./who-owes-who-calculator.html"><i aria-hidden="true">🧾</i><b>A whole trip</b><span>Lots of expenses, fewest paybacks</span></a><a href="./split-group-cost-calculator.html"><i aria-hidden="true">🏟️</i><b>A booking</b><span>Courts, fields and cabins</span></a><a href="./how-to-split-utilities-with-roommates.html"><i aria-hidden="true">💡</i><b>Utilities</b><span>Electric, water and internet</span></a><a href="./how-to-split-a-group-gift.html"><i aria-hidden="true">🎁</i><b>A group gift</b><span>Coworker, teacher or coach</span></a></div>
+<div class="card">
+  <h2 style="font-size:22px">Just need an even split?</h2>
+  <div class="row"><div><label for="total">Total ($)</label><input id="total" type="number" inputmode="decimal" min="0" step="0.01" value="120"></div>
+  <div><label for="n">How many people?</label><input id="n" type="number" inputmode="numeric" min="1" max="500" value="5"></div></div>
+  <div class="result" aria-live="polite"><div class="small">Each person pays</div><div class="big" id="each"></div><div id="msg"></div></div>
+</div>
+<article>
+<h2>Which way of splitting is fair?</h2>
+<p>An even split is quickest, and it works when everyone gets about the same thing: a pizza, a gift, a court for an hour. When people get different things, split by what they used.</p>
+<ul>
+<li><b>Rent:</b> the person with the bigger room or their own bathroom usually pays more.</li>
+<li><b>Dinner:</b> split by what each person ordered, then share tax and tip in the same proportion.</li>
+<li><b>Gas:</b> split between everyone in the car, and decide first if the driver pays a share.</li>
+<li><b>A trip:</b> write down who paid for what, then settle up once at the end.</li>
+</ul>
+<h2>What about the leftover cents?</h2>
+<p>$100 split three ways is $33.33 each, which leaves one cent. The even split above shows who covers the extra cents so the total always adds up.</p>
+</article>
+<div class="cta">
+  <h3>Same group, every month?</h3>
+  <p>FlatDues gives each person their own pay page (Venmo, PayPal, Cash App or Zelle), shows who's paid, and helps you remind only the people who haven't.</p>
+  <a class="btn" href="./app.html?ref=split-hub">Try FlatDues</a>
+</div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),m=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function build(){
+  const c=Math.max(0,Math.round((parseFloat($('total').value)||0)*100)),n=Math.max(1,Math.min(500,Math.floor(parseFloat($('n').value)||1)));
+  const low=Math.floor(c/n),extra=c-low*n;
+  $('each').textContent=m(low);
+  $('msg').textContent=extra?extra+(extra===1?' person pays ':' people pay ')+m(low+1)+' so it adds up to '+m(c)+'.':n+(n===1?' person':' people')+' × '+m(low)+' = '+m(c);
+}
+['total','n'].forEach(i=>$(i).addEventListener('input',build));build();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
