@@ -214,6 +214,7 @@ let started=false;
 try{const h=new URLSearchParams(location.hash.slice(1)).get('s');if(h){const v=JSON.parse(h);if(Array.isArray(v)&&Array.isArray(v[4])&&v[4].length>=2){const okS=['0','0.25','0.4','0.5','1'],okB=['0','0.1','0.2','0.3'];if(okS.includes(String(v[2])))$('shared').value=String(v[2]);if(okB.includes(String(v[3])))$('bath').value=String(v[3]);load(Number(v[0])||0,Number(v[1])||0,v[4].slice(0,10).map(r=>[String(r[0]||'').slice(0,30),Number(r[1])||0,Number(r[2])||1,r[3]?1:0]));started=true}}}catch(e){}
 if(!started)load(PRE.three[0],PRE.three[1],PRE.three[2]);
 </script>
+<script src="./share.js"></script>
 <script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
