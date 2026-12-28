@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacation Rental Split Calculator: Split a Cabin or Airbnb by Nights Stayed | FlatDues</title>
+<meta name="description" content="Free vacation rental split calculator: split a cabin, beach house or Airbnb fairly when people stay different nights. Cleaning fee split evenly, the rest by nights, with each person's share, Venmo pay links and a message to send.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/vacation-rental-split-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.people{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.4fr 1fr 44px;gap:8px;align-items:center}
+.prow button{height:44px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-size:18px;color:var(--mut);cursor:pointer}
+.add{margin-top:10px;padding:10px 16px;border:1px dashed var(--g4);background:var(--g1);border-radius:999px;font:inherit;font-weight:700;color:var(--g8);cursor:pointer}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.res{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.res th{text-align:left;color:var(--g2);font-weight:600;font-size:13px;padding:4px 0}
+.res th:not(:first-child),.res td:not(:first-child){text-align:right}
+.res td{padding:7px 0;border-top:1px solid rgba(255,255,255,.15)}
+.res td:last-child{font-weight:800}
+.res td a{color:var(--g2);font-size:13px;font-weight:600}
+.big{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.tones button{min-height:44px}
+.seg3{grid-template-columns:repeat(3,1fr)!important}
+.res td:first-child{font-weight:600}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:44px;padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.seg button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=vacation-split">Open app →</a></nav>
+<h1>Vacation Rental Split Calculator</h1>
+<p class="sub">Splitting a cabin, beach house or Airbnb when not everyone stays the whole time? Type the total and how many nights each person stays. The cleaning fee is split evenly and the rest by nights, so nobody pays for nights they weren't there.</p>
+<div class="card">
+  <label for="what">What's the trip?</label><input id="what" value="Lake cabin weekend" maxlength="60">
+  <div class="row">
+    <div><label for="total">Total cost with fees and taxes ($)</label><input id="total" type="number" min="0" step="0.01" value="1400" inputmode="decimal"></div>
+    <div><label for="nights">Nights in the trip</label><input id="nights" type="number" min="1" max="60" step="1" value="4" inputmode="numeric"></div>
+  </div>
+  <label for="flat">Part of the total to split evenly ($, optional)</label><input id="flat" type="number" min="0" step="0.01" value="150" inputmode="decimal">
+  <p class="hint">The cleaning fee and other one-time charges. Everyone uses the place, so everyone pays the same part of these.</p>
+  <label>Who's going, and how many nights?</label>
+  <div class="people" id="people"></div>
+  <button type="button" class="add" id="addP">+ Add a person</button>
+  <p class="hint">Couples sharing a room: add each person, or add one line for the couple if you're splitting per room.</p>
+  <div class="row">
+    <div><label for="round">Round each share</label><select id="round"><option value="0.01">Up to the next cent</option><option value="1" selected>Up to the next $1</option><option value="5">Up to the next $5</option></select></div>
+    <div><label for="venmo">Your Venmo username (optional)</label><input id="venmo" placeholder="your-venmo-name"></div>
+  </div>
+  <div class="result" id="out">
+    <div class="small">Each person pays</div>
+    <table class="res"><thead><tr><th>Name</th><th>Nights</th><th>Pays</th></tr></thead><tbody id="res"></tbody></table>
+    <div class="small" id="detail" style="margin-top:12px"></div>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+  </div>
+</div>
+<section id="split-else" style="margin:28px 0 0"><h2 style="font-size:20px;margin:0 0 10px">Splitting something else?</h2><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./rent-split-calculator.html">🏠 Rent</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./bill-split-calculator.html">🍽️ Dinner</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./gas-money-calculator.html">⛽ Gas</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./subscription-split-calculator.html">🎧 Subscriptions</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./who-owes-who-calculator.html">🧾 A whole trip</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./split-group-cost-calculator.html">🏟️ A booking</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./pizza-party-calculator.html">🍕 Pizza</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./split-calculator.html">See all →</a></section>
+<article class="guide">
+<h2>How the calculator works</h2>
+<p>It splits the bill in two parts. The <b>one-time part</b> (like the cleaning fee) is divided evenly by everyone, because the place gets cleaned once no matter who stays how long. The <b>rest</b> is divided by <b>person-nights</b>: one person staying one night counts as 1, so 6 people staying 4 nights is 24. Each person pays their nights times the price of one person-night, plus their even part.</p>
+<p>Then each share is rounded <b>up</b>, so the person who booked never comes out short. Any extra is shown, so you can put it toward groceries or give it back.</p>
+<h2>Worked example</h2>
+<div class="box"><b>Lake cabin, 4 nights, $1,400 total with a $150 cleaning fee</b><br>6 friends stay all 4 nights, 2 friends come for the last 2<br><br>Cleaning fee: $150 ÷ 8 = $18.75 each<br>Person-nights: (6 × 4) + (2 × 2) = 28<br>Rest of the bill: $1,250 ÷ 28 = $44.64 per person-night<br><br>4 nights: (4 × $44.64) + $18.75 = <b>$197.32</b>, rounded up to $198<br>2 nights: (2 × $44.64) + $18.75 = <b>$108.04</b>, rounded up to $109<br><br>Check: (6 × $197.32) + (2 × $108.04) = $1,400 ✓</div>
+<h2>When to split evenly instead</h2>
+<p>If everyone stays every night, set everyone to the full trip and you get an even split. If one person leaves a few hours early, most groups just ignore it. The by-nights split is for when some people really are there for fewer nights, like a friend who joins for the weekend of a week-long trip.</p>
+<p>If the rooms are very different (a big bedroom with its own bathroom vs. a bunk room), see the <a href="./how-to-split-a-cabin-rental.html">split by room method</a> in our cabin guide.</p>
+<h2>Common problems</h2>
+<h3>Someone drops out after booking</h3>
+<p>The house costs the same with fewer people, so everyone else's share goes up. Agree up front that a paid spot stays paid unless the person finds someone to take it. Remove them here to see what everyone would owe without them.</p>
+<h3>Someone wants to pay for the whole trip even if they only stay 2 nights</h3>
+<p>That's their call and it's generous. Just set their nights to the full trip.</p>
+<h3>Groceries and dinners during the trip</h3>
+<p>Keep them out of the rental split. Let people pay as they go, then settle up once with the <a href="./who-owes-who-calculator.html">who owes who calculator</a>.</p>
+<h3>Collecting before you book</h3>
+<p>The person who books is lending everyone money until they pay. Ask for a deposit before you book and the rest a couple of weeks before the trip. The <a href="./payment-plan-maker.html">payment plan maker</a> can split each share into dated payments.</p>
+</article>
+<div class="cta">
+  <h3>Different amounts for different people? FlatDues tracks it 💸</h3>
+  <p>FlatDues gives each person their own pay page (Venmo, PayPal, Cash App or Zelle) with their own amount, shows who's paid at a glance, and sends one-tap reminders to just the people who haven't.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=vacation-split">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./how-to-split-a-cabin-rental.html">How to split a cabin rental<span>Evenly, by nights or by room</span></a><a href="./split-group-cost-calculator.html">Split a group cost calculator<span>Courts, fields, cabins and gifts</span></a><a href="./who-owes-who-calculator.html">Who owes who calculator<span>Settle up trip costs in the fewest payments</span></a><a href="./gas-money-calculator.html">Gas money calculator<span>Split gas for the drive there</span></a><a href="./how-to-split-road-trip-costs.html">Split road trip costs<span>Gas, lodging, food and settling up</span></a><a href="./payment-plan-maker.html">Payment plan maker<span>Split a big cost into dated payments</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+function up(x,step){return Math.ceil(Math.round(x*1e6)/1e6/step-1e-9)*step}
+const start=[['Alex',4],['Sam',4],['Jordan',4],['Taylor',4],['Riley',4],['Casey',4],['Morgan',2],['Jamie',2]];
+function addRow(name,n){
+  const d=document.createElement('div');d.className='prow';
+  const a=document.createElement('input');a.placeholder='Name';a.maxLength=30;a.value=name||'';a.setAttribute('aria-label','Name');
+  const b=document.createElement('input');b.type='number';b.min='0';b.step='1';b.inputMode='numeric';b.value=n==null?Math.round(num('nights'))||1:n;b.setAttribute('aria-label','Nights stayed');b.className='pn';
+  const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove');x.onclick=()=>{d.remove();build()};
+  a.oninput=build;b.oninput=build;d.append(a,b,x);$('people').appendChild(d);
+}
+function build(){
+  const total=num('total'),tn=Math.max(1,Math.min(60,Math.round(num('nights'))||1)),flat=Math.min(total,num('flat')),step=+$('round').value;
+  const rows=[...document.querySelectorAll('#people .prow')].map((r,i)=>{const [a,b]=r.querySelectorAll('input');let n=parseFloat(b.value);n=isFinite(n)&&n>0?Math.min(tn,Math.round(n)):0;return{name:a.value.trim()||'Person '+(i+1),n}});
+  const ppl=rows.length,pn=rows.reduce((s,r)=>s+r.n,0);
+  const tb=$('res');tb.replaceChildren();
+  const what=$('what').value.trim()||'Trip',vn=$('venmo').value.trim().replace(/^@/,'');
+  if(!ppl||!total){$('detail').textContent=ppl?'Type the total cost.':'Add at least one person.';$('msg').textContent='';return}
+  const even=flat/ppl,rest=total-flat,per=pn?rest/pn:0;
+  let coll=0,exact=0,max=0;const lines=[];
+  rows.forEach(r=>{
+    const raw=pn?r.n*per+even:total/ppl,sh=Math.round(up(raw,step)*100)/100;exact+=raw;coll+=sh;max=Math.max(max,sh);
+    const tr=document.createElement('tr');
+    const c1=document.createElement('td');c1.textContent=r.name;
+    const c2=document.createElement('td');c2.textContent=r.n;
+    const c3=document.createElement('td');c3.textContent=money(sh);
+    if(vn&&sh>0){const l=document.createElement('a');l.href='https://venmo.com/'+encodeURIComponent(vn)+'?txn=pay&amount='+sh.toFixed(2)+'&note='+encodeURIComponent(what+' ('+r.n+' night'+(r.n===1?'':'s')+')');l.textContent=' pay';l.target='_blank';l.rel='noopener';c3.append(document.createElement('br'),l)}
+    tr.append(c1,c2,c3);tb.appendChild(tr);
+    lines.push('• '+r.name+' ('+r.n+' night'+(r.n===1?'':'s')+'): '+money(sh));
+  });
+  let d=(flat?money(flat)+' split evenly ('+money(even)+' each). ':'')+(pn?money(rest)+' ÷ '+pn+' person-nights = '+money(per)+' a night per person. ':'Nobody has nights set, so it\'s split evenly. ');
+  d+='Collected: '+money(coll)+(coll-total>0.004?' ('+money(coll-total)+' extra after rounding up)':'');
+  $('detail').textContent=d;
+  $('msg').textContent=what+' 🏡\nTotal with fees and taxes: '+money(total)+(flat?' (cleaning fee split evenly, the rest by nights stayed)':', split by nights stayed')+'\n'+lines.join('\n')+(vn?'\nVenmo: @'+vn:'')+'\nPlease pay before we book so nobody gets stuck covering it. Thanks!';
+  $('useIt').href='./app.html?ref=vacation-split'+(max>0?'&amount='+Math.ceil(max):'')+'&club='+encodeURIComponent(what);
+}
+$('addP').onclick=()=>{addRow('',null);build()};
+['what','total','nights','flat','round','venmo'].forEach(id=>$(id).addEventListener('input',build));
+start.forEach(([a,b])=>addRow(a,b));
+async function copyMsg(){const btn=$('copyMsg'),o=btn.textContent;try{await navigator.clipboard.writeText($('msg').textContent);btn.textContent='Copied ✓'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}
+$('copyMsg').onclick=copyMsg;
+build();
+</script>
+<script src="./share.js"></script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
