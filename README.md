@@ -17,6 +17,7 @@ FlatDues helps small clubs, teams and groups collect dues. Add your members, sen
 - ✅ Late fee: members who haven't paid by the due date owe a few dollars more, pay links add it by themselves, and you can skip it for anyone
 - ✅ Chip in extra: turn it on and pay pages offer optional +$5, +$10 or +$20 for the club
 - ✅ Keep what's still owed: when you start a new round, members who didn't finish paying keep that amount on their pay link
+- ✅ Member cards: send anyone who paid a "paid member" card picture they can save to their phone
 - ✅ Share who's paid: a view-only page for the group chat or a co-leader (no emails or pay links included)
 - ✅ Bulk roster: upload a CSV or paste a list with amounts, then select several members to change their rate or mark them paid
 - 💸 Money goes straight to the organizer, never through FlatDues

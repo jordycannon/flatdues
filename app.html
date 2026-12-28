@@ -266,7 +266,19 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
     <a class="btn ghost hide" id="rcMail" href="#">Email</a>
     <button class="btn ghost" id="rcCopy">Copy receipt</button>
   </div>
+  <p class="mut" style="margin-top:12px;text-align:center">Or send a <button class="linkbtn" id="rcCard">member card <span class="newtag">NEW</span></button> they can save to their phone.</p>
   <div style="text-align:center;margin-top:10px"><button class="linkbtn" id="rcClose">Close</button></div>
+</dialog>
+
+<dialog id="mcDlg">
+  <h2 id="mcTitle">Member card</h2>
+  <p class="mut">A picture that shows they're a paid member. They can save it to their phone and show it at practice, games or the door.</p>
+  <img id="mcImg" class="qrimg" alt="Member card">
+  <div class="opts">
+    <button class="btn hide" id="mcShare">Send image (text, WhatsApp…)</button>
+    <button class="btn ghost" id="mcSave">Download image</button>
+  </div>
+  <div style="text-align:center;margin-top:10px"><button class="linkbtn" id="mcClose">Close</button></div>
 </dialog>
 
 <dialog id="raDlg">
@@ -736,6 +748,46 @@ $('rcSms').onclick=()=>{const m=rcM();if(!m)return;$('rcSms').href=smsHref($('rc
 $('rcMail').onclick=()=>{const m=rcM();if(!m)return;$('rcMail').href=`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Receipt: '+col().name+' for '+club.name)}&body=${encodeURIComponent($('rcText').value)}`;markReceipt(m)};
 $('rcCopy').onclick=()=>{const m=rcM();if(!m)return;copyText($('rcText').value,'Receipt copied. Paste it in a text or chat.');markReceipt(m)};
 $('rcClose').onclick=()=>closeDlg('rcDlg');
+
+// Member card: a picture of a "paid member" card the member can save and show
+async function drawCard(m,c=col()){
+  try{await Promise.all([document.fonts.load('700 60px Inter'),document.fonts.load('500 30px Inter')])}catch(e){}
+  const W=1080,H=680,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim();
+  const dark=v('--g9')||'#173404',mid=v('--g6')||'#3B6D11',light=v('--g1')||'#EAF3DE',mut=v('--mut')||'#5b6650';
+  x.fillStyle=light;x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(40,40,W-80,H-80,44);x.fill();
+  x.save();x.beginPath();x.roundRect(40,40,W-80,H-80,44);x.clip();x.fillStyle=dark;x.fillRect(40,40,W-80,170);x.restore();
+  x.textBaseline='alphabetic';x.textAlign='left';
+  x.fillStyle='#fff';fitText(x,club.name,W-200,60,700);x.fillText(club.name,100,135);
+  x.fillStyle=light;x.font='600 28px Inter,system-ui,sans-serif';x.fillText('MEMBER CARD',100,182);
+  x.fillStyle=mut;x.font='500 30px Inter,system-ui,sans-serif';x.fillText('Name',100,290);
+  x.fillStyle=dark;fitText(x,m.name,W-200,72,700);x.fillText(m.name,100,366);
+  x.fillStyle=mut;x.font='500 30px Inter,system-ui,sans-serif';x.fillText('Paid for',100,440);
+  x.fillStyle=dark;fitText(x,c.name,560,44,700);x.fillText(c.name,100,494);
+  const pd=S(m,c).pd;
+  if(pd){x.fillStyle=mut;x.font='500 30px Inter,system-ui,sans-serif';x.fillText('Date paid',680,440);
+    x.fillStyle=dark;x.font='700 44px Inter,system-ui,sans-serif';x.fillText(new Date(pd).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),680,494);}
+  x.fillStyle=mid;x.beginPath();x.roundRect(100,540,300,66,33);x.fill();
+  x.fillStyle='#fff';x.font='700 34px Inter,system-ui,sans-serif';x.textAlign='center';x.fillText('✓ PAID',250,585);
+  x.textAlign='right';x.fillStyle=v('--g4')||'#639922';x.font='600 26px Inter,system-ui,sans-serif';x.fillText('Made with FlatDues',W-100,585);
+  return cv;
+}
+let mcBlob=null,mcUrl='',mcName='';
+$('rcCard').onclick=async()=>{
+  const m=rcM();if(!m)return;
+  const cv=await drawCard(m);
+  if(mcUrl)URL.revokeObjectURL(mcUrl);
+  mcBlob=await new Promise(r=>cv.toBlob(r,'image/png'));mcUrl=URL.createObjectURL(mcBlob);
+  mcName=`${slug(club.name)}-member-card-${slug(m.name)}.png`;
+  $('mcTitle').textContent='Member card for '+m.name;$('mcImg').src=mcUrl;
+  const f=new File([mcBlob],mcName,{type:'image/png'});
+  $('mcShare').classList.toggle('hide',!(navigator.canShare&&navigator.canShare({files:[f]})));
+  closeDlg('rcDlg');openDlg('mcDlg');
+};
+$('mcSave').onclick=()=>{const a=document.createElement('a');a.href=mcUrl;a.download=mcName;document.body.appendChild(a);a.click();a.remove();toast('Card downloaded')};
+$('mcShare').onclick=()=>navigator.share({files:[new File([mcBlob],mcName,{type:'image/png'})],title:`${club.name} member card`}).catch(()=>{});
+$('mcClose').onclick=()=>closeDlg('mcDlg');
 
 function openRemindAll(){
   const open=club.members.map((m,i)=>({m,i})).filter(x=>isOpen(x.m));
