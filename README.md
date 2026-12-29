@@ -25,6 +25,7 @@ FlatDues helps small clubs, teams and groups collect dues. Add your members, sen
 
 ## Free tools
 - [Split the Bill Calculator](https://jordycannon.github.io/flatdues/bill-split-calculator.html) – split a dinner bill with tax and tip by what each person ordered.
+- [Tip Calculator](https://jordycannon.github.io/flatdues/tip-calculator.html) – work out the tip on any bill and split the total between friends.
 - [Club Dues Calculator](https://jordycannon.github.io/flatdues/dues-calculator.html) – work out what each member should pay per month, season or year.
 
 ## More apps

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tip Calculator: Work Out the Tip and Split It Between Friends | FlatDues</title>
+<meta name="description" content="Free tip calculator: enter the bill, pick 15%, 18%, 20% or any tip, and see the tip, the total and what each person pays when you split it. Round up, tip before tax, and send friends Venmo pay links.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/tip-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.people{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.2fr 1fr 40px;gap:8px;align-items:center}
+.prow button{height:44px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-size:18px;color:var(--mut);cursor:pointer}
+.add{margin-top:10px;padding:10px 16px;border:1px dashed var(--g4);background:var(--g1);border-radius:999px;font:inherit;font-weight:700;color:var(--g8);cursor:pointer}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.res{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.res th{text-align:left;color:var(--g2);font-weight:600;font-size:13px;padding:4px 0}
+.res th:not(:first-child),.res td:not(:first-child){text-align:right}
+.res td{padding:7px 0;border-top:1px solid rgba(255,255,255,.15)}
+.res td:last-child{font-weight:800}
+.res td a{color:var(--g2);font-size:13px;font-weight:600}
+.big{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.tones button{min-height:44px}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+<style>
+.tones.five{grid-template-columns:repeat(5,1fr)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.stats div{background:rgba(255,255,255,.08);border-radius:12px;padding:10px;min-width:0}
+.stats b{display:block;font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats span{color:var(--g2);font-size:13px}
+details summary{margin-top:14px;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.chk{display:flex;align-items:center;gap:10px;font-weight:400;font-size:15px;min-height:44px;margin:8px 0 0;cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;padding:0}
+.step{display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
+.step button{border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-size:20px;font-weight:700;color:var(--g8);cursor:pointer;min-height:44px}
+.step input{text-align:center}
+@media(max-width:560px){.tones.five{grid-template-columns:repeat(5,1fr)}.tones.five button{padding:10px 2px;font-size:13px}.stats{gap:6px}.stats div{padding:8px 6px}.stats b{font-size:14px;letter-spacing:-.2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=tip-calculator">Open app →</a></nav>
+<h1>Tip Calculator</h1>
+<p class="sub">Type in the bill and pick a tip. You'll see the tip, the total, and what each person pays if you're splitting it, with pay links and a message for the group chat.</p>
+<div class="card">
+  <div class="row">
+    <div><label for="bill">Bill amount ($)</label><input id="bill" type="number" min="0" step="0.01" value="84.50" inputmode="decimal"></div>
+    <div><label for="ppl">Splitting between</label><div class="step"><button type="button" id="minus" aria-label="One fewer person">−</button><input id="ppl" type="number" min="1" max="50" step="1" value="4" inputmode="numeric" aria-label="Number of people"><button type="button" id="plus" aria-label="One more person">+</button></div></div>
+  </div>
+  <label>Tip</label>
+  <div class="tones five" id="tips"><button type="button" data-v="15">15%</button><button type="button" data-v="18">18%</button><button type="button" data-v="20" class="on">20%</button><button type="button" data-v="22">22%</button><button type="button" data-v="25">25%</button></div>
+  <details id="more"><summary>More options: custom tip, round up, tax</summary>
+  <div class="row">
+    <div><label for="tipc">Or a custom tip (%)</label><input id="tipc" type="number" min="0" max="100" step="0.5" value="20" inputmode="decimal"></div>
+    <div><label for="round">Round up</label><select id="round"><option value="none" selected>No rounding</option><option value="total">Round the total up to $1</option><option value="each">Round each person up to $1</option></select></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="pretax"> Tip on the price before tax</label>
+  <div id="taxbox" style="display:none"><label for="tax">Tax on the receipt ($)</label><input id="tax" type="number" min="0" step="0.01" value="6.50" inputmode="decimal"><p class="hint">The tip is worked out on the bill minus tax. You still pay the whole bill.</p></div>
+  </details>
+  <div class="result" id="out">
+    <div class="small" id="eachLabel">Each person pays</div>
+    <div class="big" id="each">$0</div>
+    <div class="stats"><div><span>Tip</span><b id="tipAmt">$0</b></div><div><span>Total</span><b id="total">$0</b></div><div><span>Tip each</span><b id="tipEach">$0</b></div></div>
+    <div class="small" id="detail" style="margin-top:8px"></div>
+    <table class="res"><thead><tr><th>Tip</th><th>Tip amount</th><th>Total</th><th id="perHead">Each</th></tr></thead><tbody id="res"></tbody></table>
+    <div id="payBox">
+    <label for="venmo" style="color:#fff;margin-top:18px">Your Venmo username, if you paid (optional, for a pay link)</label><input id="venmo" placeholder="your-venmo-name">
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+    </div>
+  </div>
+</div>
+<section id="split-else" style="margin:28px 0 0"><h2 style="font-size:20px;margin:0 0 10px">Everyone ordered different things?</h2><p style="color:#33422b;margin-bottom:10px">Use the <a href="./bill-split-calculator.html" style="color:#27500A;font-weight:700">split the bill calculator</a> to split by what each person ordered, with their fair part of the tax and tip.</p><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./bill-split-calculator.html">🍽️ Dinner by order</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./pizza-party-calculator.html">🍕 Pizza</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./ride-split-calculator.html">🚕 Uber or taxi</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./who-owes-who-calculator.html">🧾 A whole trip</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./split-calculator.html">See all →</a></section>
+<article class="guide">
+<h2>How the tip is worked out</h2>
+<p>The tip is the bill times the tip percent. A 20% tip on an $84.50 bill is $84.50 × 0.20 = <b>$16.90</b>, so the total is <b>$101.40</b>. Split between 4 people, that's <b>$25.35 each</b>.</p>
+<p>When you split, every share is worked out to the cent and the shares always add up to the exact total, so whoever paid isn't left a few cents short.</p>
+<h2>A quick way to do 20% in your head</h2>
+<div class="box">Move the decimal one place left to get 10%: $84.50 → $8.45<br>Double it for 20%: <b>$16.90</b><br>Half of the 10% added on gives 15%: $8.45 + $4.23 = <b>$12.68</b></div>
+<h2>Should I tip on the price before or after tax?</h2>
+<p>Many people tip on the price before tax, since tax isn't part of the service. Tick <b>Tip on the price before tax</b> and type the tax from the receipt, and the calculator leaves it out of the tip. Tipping on the total after tax is fine too; on most bills the difference is small.</p>
+<h2>What about a service charge?</h2>
+<p>Some restaurants add a service charge or "gratuity included" line, often for big groups. Check the receipt before you tip so you don't tip twice. If a gratuity is already on the bill, you can set the tip to 0% here, or add a little extra if you want to.</p>
+<h2>Round up to make paying back easy</h2>
+<p>Picking <b>Round each person up to $1</b> makes everyone's share a whole dollar, which is easier to send. Any extra from rounding goes to whoever paid. <b>Round the total up</b> just adds a few cents to the tip so the bill comes out even.</p>
+</article>
+<div class="cta">
+  <h3>Same group, every time? Stop chasing people 💸</h3>
+  <p>For a team dinner, a weekly game night, or club dues, FlatDues gives each person their own pay page (Venmo, PayPal, Cash App or Zelle) and shows who's paid at a glance.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=tip-calculator">Collect it with FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./bill-split-calculator.html">Split the bill calculator<span>Dinner by what each person ordered</span></a><a href="./how-to-split-a-restaurant-bill.html">How to split a restaurant bill<span>Big groups, tax, tip and drinks</span></a><a href="./who-owes-who-calculator.html">Who owes who calculator<span>When different people paid for different things</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./pizza-party-calculator.html">Pizza party calculator<span>How many pizzas and the cost each</span></a><a href="./ride-split-calculator.html">Ride split calculator<span>Uber or taxi, by where people got out</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+let tip=20;
+function shares(total,k){const base=Math.floor(total/k),out=Array(k).fill(base);for(let i=0;i<total-base*k;i++)out[i]++;return out}
+function calc(bill,tax,pct,k,round){
+  const billC=Math.round(bill*100),taxC=Math.min(billC,Math.round(tax*100));
+  let tipC=Math.round((billC-taxC)*pct/100),totalC=billC+tipC;
+  if(round==='total'){const up=Math.ceil(totalC/100)*100;tipC+=up-totalC;totalC=up}
+  let each=shares(totalC,k);
+  if(round==='each')each=each.map(c=>Math.ceil(c/100)*100);
+  return {tipC,totalC,each};
+}
+function build(){
+  const bill=num('bill'),pretax=$('pretax').checked,tax=pretax?num('tax'):0;
+  let k=Math.round(num('ppl'))||1;k=Math.min(50,Math.max(1,k));
+  const round=$('round').value;
+  $('taxbox').style.display=pretax?'':'none';
+  const r=calc(bill,tax,tip,k,round);
+  const hi=Math.max(...r.each),lo=Math.min(...r.each);
+  $('eachLabel').textContent=k===1?'You pay':'Each of '+k+' people pays';
+  $('each').textContent=k===1?money(r.totalC/100):(hi===lo?money(hi/100):money(lo/100)+' – '+money(hi/100));
+  $('tipAmt').textContent=money(r.tipC/100);$('total').textContent=money(r.totalC/100);
+  $('tipEach').textContent=money(r.tipC/k/100);
+  const paid=r.each.reduce((a,b)=>a+b,0),extra=paid-r.totalC;
+  $('detail').textContent='Bill '+money(bill)+' + '+tip+'% tip'+(pretax&&tax>0?' (on '+money(bill-Math.min(bill,tax))+' before tax)':'')+(round==='total'?' · total rounded up':'')+(k>1&&hi!==lo?' · a few people pay 1¢ more so it adds up exactly':'')+(extra>0?' · '+money(extra/100)+' extra from rounding goes to whoever paid':'');
+  const tb=$('res');tb.replaceChildren();$('perHead').textContent=k===1?'You pay':'Each ('+k+')';
+  [10,15,18,20,22,25].forEach(p=>{const x=calc(bill,tax,p,k,round),tr=document.createElement('tr');if(p===tip)tr.style.background='rgba(255,255,255,.08)';
+    [p+'%',money(x.tipC/100),money(x.totalC/100),money(Math.max(...x.each)/100)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)});
+  $('payBox').style.display=k>1?'':'none';
+  const vn=$('venmo').value.trim().replace(/^@/,''),owe=hi/100;
+  const link='https://venmo.com/'+encodeURIComponent(vn)+'?txn=pay&amount='+owe.toFixed(2)+'&note='+encodeURIComponent('Dinner + tip');
+  $('msg').textContent='The bill came to '+money(r.totalC/100)+' with a tip of '+tip+'% ('+money(r.tipC/100)+'). Split '+k+' ways, that\'s '+(hi!==lo?'about ':'')+money(owe)+' each.'+(vn?'\nPay me here: '+link:'')+'\nThanks!';
+  $('useIt').href='./app.html?ref=tip-calculator'+(k>1&&owe>=1?'&amount='+Math.ceil(owe):'')+'&club='+encodeURIComponent('Dinner');
+}
+function setTip(v){tip=Math.min(100,Math.max(0,v));document.querySelectorAll('#tips button').forEach(x=>x.classList.toggle('on',parseFloat(x.dataset.v)===tip));build()}
+document.querySelectorAll('#tips button').forEach(b=>b.onclick=()=>{$('tipc').value=b.dataset.v;setTip(parseFloat(b.dataset.v))});
+$('tipc').addEventListener('input',()=>setTip(parseFloat($('tipc').value)||0));
+$('minus').onclick=()=>{$('ppl').value=Math.max(1,(Math.round(num('ppl'))||1)-1);build()};
+$('plus').onclick=()=>{$('ppl').value=Math.min(50,(Math.round(num('ppl'))||1)+1);build()};
+['bill','ppl','tax','venmo'].forEach(id=>$(id).addEventListener('input',build));
+['round','pretax'].forEach(id=>$(id).addEventListener('change',build));
+async function copyMsg(){const btn=$('copyMsg'),o=btn.textContent;try{await navigator.clipboard.writeText($('msg').textContent);btn.textContent='Copied ✓'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}
+$('copyMsg').onclick=copyMsg;
+build();
+</script>
+<script src="./share.js"></script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
