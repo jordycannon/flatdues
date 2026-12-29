@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Split a Restaurant Bill With a Big Group (Tax, Tip and Drinks) | FlatDues</title>
+<meta name="description" content="How to split a restaurant bill with a big group: even split vs. by what people ordered, the one-number trick for tax and tip, covering the birthday person, automatic gratuity, drinks, separate checks and settling up after.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/how-to-split-a-restaurant-bill.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=seo-split-restaurant-bill">Open app →</a></nav>
+<h1>How to Split a Restaurant Bill With a Big Group</h1>
+<p class="sub">Birthday dinners, team dinners, a night out with ten friends: when to split evenly, how to split by what people ordered, the one-number trick for tax and tip, covering the guest of honor, and how to get paid back after.</p>
+<article class="guide">
+<p>With two or three people, splitting a check is easy. With eight or twelve, it gets messy fast: some people drank and some didn't, someone ordered the steak, the birthday person shouldn't pay, the tip might already be on the receipt, and one person ends up putting it all on their card and chasing everyone for a week. Here's how to handle each part.</p>
+
+<h2>1. Decide how to split before the food comes</h2>
+<p>The easiest fix happens at the start of the meal. Say it out loud once people sit down: "Are we splitting evenly tonight, or each paying for our own?" There are three common ways:</p>
+<ul>
+<li><b>Split evenly:</b> total ÷ number of people. Best when everyone orders about the same, or when it's a group that eats together often and it evens out over time.</li>
+<li><b>Each pays for what they ordered:</b> fairest when orders are very different, like a $12 salad next to a $45 steak, or some people drinking and some not.</li>
+<li><b>Food evenly, drinks separate:</b> a middle way that a lot of groups like. Shared food is split evenly and each person adds the drinks they had.</li>
+</ul>
+<p>If the restaurant can do separate checks, ask your server <b>before ordering</b>, not when the bill comes. Some restaurants won't split the check for big tables, so it's worth knowing early.</p>
+
+<h2>2. Read the receipt first: is the tip already on it?</h2>
+<p>Many restaurants add an automatic tip (often called "gratuity" or "service charge") for big tables. Look for it on the receipt before anyone adds a tip, or the server gets tipped twice. If it's there, the tip is done. If it isn't, agree on a tip together (a lot of groups use 18% or 20%) so one person isn't deciding for everyone.</p>
+
+<h2>3. Worked example: an even split</h2>
+<p>Eight friends go out for a birthday. These are made-up numbers, so swap in your own:</p>
+<div class="box"><b>Birthday dinner, 8 people</b><ul style="margin:6px 0 0"><li>Food and drinks: $320.00</li><li>Tax: $25.60</li><li>Tip, 20% of $320: $64.00</li></ul><p style="margin:10px 0 0"><b>Total: $409.60</b><br>$409.60 ÷ 8 = <b>$51.20 each</b></p></div>
+
+<h3>Covering the birthday person</h3>
+<p>If the group is treating the guest of honor, split the whole bill by everyone <b>except</b> them:</p>
+<div class="box">$409.60 ÷ 7 = $58.514…, so round up to <b>$58.52 each</b><br>Check: 7 × $58.52 = $409.64, which covers it with 4¢ to spare ✓</div>
+<p>Always round <b>up</b>, never down. If you round down to $58.51, the person who paid is 3¢ short, and with bigger groups that adds up. If you'd rather send round numbers, $59 each leaves $3.40 extra, which can go on the tip.</p>
+
+<h2>4. Worked example: by what people ordered (the one-number trick)</h2>
+<p>Splitting tax and tip by hand for eight people sounds hard. It isn't, because of one number:</p>
+<div class="box"><b>Multiplier = total with tax and tip ÷ food and drinks before tax</b><br>$409.60 ÷ $320.00 = <b>1.28</b></div>
+<p>Now each person just adds up what they ordered and multiplies by 1.28. That gives everyone their own fair part of the tax and tip in one step. Say the group shared $240 of food evenly ($30 each), and four people also had $20 of drinks each ($80 of drinks):</p>
+<div class="box">People with drinks: ($30 + $20) × 1.28 = <b>$64.00 each</b><br>People without drinks: $30 × 1.28 = <b>$38.40 each</b><br><br>Check: (4 × $64.00) + (4 × $38.40) = $256.00 + $153.60 = $409.60 ✓</div>
+<p>The multiplier works for any receipt, any tax and any tip, because everyone pays the same share of tax and tip on every dollar they ordered. The <a href="./bill-split-calculator.html?ref=seo-split-restaurant-bill">split the bill calculator</a> does this for you: type what each person ordered, the shared plates, tax and tip, and it shows what everyone owes to the cent, with Venmo pay links.</p>
+
+<h2>5. If one person pays the whole bill</h2>
+<p>With big groups, one person often puts it all on their card (sometimes for the points). That's fine, as long as everyone pays them back the same night:</p>
+<ul>
+<li><b>Take a photo of the receipt</b> and drop it in the group chat, so everyone can see the real numbers.</li>
+<li><b>Send everyone their amount before leaving the table</b>, while people still remember what they ordered.</li>
+<li><b>Send a pay link with the amount filled in.</b> People pay right away when it's one tap. Make Venmo, PayPal or Cash App links with the <a href="./payment-link-generator.html?ref=seo-split-restaurant-bill">free payment link generator</a>.</li>
+<li><b>Count cash people left on the table</b> as paid, and take it off what they owe.</li>
+</ul>
+
+<h2>6. A message you can copy</h2>
+<div class="box"><pre>Thanks for coming out for Sam's birthday 🎂
+Total was $409.60 with tax and tip. Sam's covered, so it's $58.52 each for the other 7 of us.
+Receipt photo is above. Venmo me tonight if you can. Thanks!</pre></div>
+<p>For a split by what people ordered, list each person on its own line instead: "Ana $64.00, Ben $38.40, …" and add "Tax and tip are split by what each person ordered."</p>
+
+<h2>7. Common problems (and kind fixes)</h2>
+<h3>Someone only had a side salad and water</h3>
+<p>Don't make them pay an even share of everyone's drinks. Offer to split by what people ordered, or use the "food evenly, drinks separate" way. It's a small thing that people really notice.</p>
+<h3>Someone left early and put in cash</h3>
+<p>Count what they left toward their share. If it was short, let it go or send one friendly message to just them, not the group.</p>
+<h3>The tip was added twice</h3>
+<p>If you spot an automatic tip after someone already added one, ask the server to fix it before you sign. It's much easier to fix at the table than later.</p>
+<h3>People ordered appetizers "for the table" but not everyone ate them</h3>
+<p>Shared plates are easiest to split evenly between everyone at the table. If a few people clearly ordered something just for themselves, count it as theirs.</p>
+<h3>Someone still hasn't paid a few days later</h3>
+<p>Send one short message with the amount and the pay link again. Most people just forgot. If you eat with the same group a lot, a running list of who owes what helps. The <a href="./who-owes-who-calculator.html?ref=seo-split-restaurant-bill">who owes who calculator</a> settles it in the fewest payments.</p>
+<h3>Different people paid for different parts of the night</h3>
+<p>If one person paid for dinner and another paid for drinks after or the ride home, don't settle each one separately. Add it all into the <a href="./who-owes-who-calculator.html?ref=seo-split-restaurant-bill">who owes who calculator</a> and everyone sends one payment.</p>
+
+<h2>8. Quick checklist</h2>
+<ol>
+<li>Agree on even or by order when you sit down.</li>
+<li>Ask about separate checks before ordering.</li>
+<li>Check the receipt for an automatic tip.</li>
+<li>For an even split, divide the total and round up.</li>
+<li>For a split by order, use the multiplier: total ÷ food before tax.</li>
+<li>Post a receipt photo and each person's amount in the chat.</li>
+<li>Send pay links the same night.</li>
+</ol>
+<p>Ordering in instead? The <a href="./pizza-party-calculator.html?ref=seo-split-restaurant-bill">pizza party calculator</a> works out how many pizzas to get and what each person owes. Planning a bigger trip? See <a href="./how-to-split-road-trip-costs.html">how to split road trip costs</a>.</p>
+</article>
+<div class="cta" style="margin-bottom:10px">
+  <h3>Free tools for splitting a dinner</h3>
+  <a class="btn" href="./bill-split-calculator.html?ref=seo-split-restaurant-bill">Split the bill</a>
+  <a class="btn alt" href="./payment-link-generator.html?ref=seo-split-restaurant-bill">Payment links</a>
+  <a class="btn alt" href="./who-owes-who-calculator.html?ref=seo-split-restaurant-bill">Who owes who</a>
+</div>
+<div class="cta">
+  <h3>Same group, every month? Stop chasing people 💸</h3>
+  <p>For a supper club, a team dinner or a monthly night out, FlatDues gives each person their own pay link (Venmo, PayPal, Cash App or Zelle), lets you set a different amount for anyone, and shows you who's paid at a glance, so you only remind the people who still owe.</p>
+  <a class="btn" href="./app.html?ref=seo-split-restaurant-bill">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./bill-split-calculator.html">Split the bill calculator<span>By what each person ordered, with tax and tip</span></a><a href="./who-owes-who-calculator.html">Who owes who calculator<span>Settle up in the fewest payments</span></a><a href="./pizza-party-calculator.html">Pizza party calculator<span>How many pizzas and the cost per person</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a><a href="./dues-for-supper-club.html">Supper club dues<span>Shared kitty, host payback</span></a><a href="./club-dues-guides.html">More guides<span>Group costs, clubs and teams</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
