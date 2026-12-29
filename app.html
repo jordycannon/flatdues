@@ -54,6 +54,8 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
 .money3 .lft{background:var(--g1)}.money3 .neg b{color:var(--red)}
 .sprow{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-top:8px}
 .spamt{font-weight:700;color:var(--g9);white-space:nowrap}
+.chip.sm{font-size:13px;padding:5px 10px;white-space:nowrap}
+@media(max-width:360px){#spList .who>b{display:none}}
 #spList .row{flex-wrap:nowrap}#spList .who{flex:1 1 auto}#spList .acts{flex:none;padding-left:0;display:flex;align-items:center;gap:6px}
 .newtag{font-size:11px;font-weight:700;color:#fff;background:var(--g4);padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
 .qrimg{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:6px 0 4px}
@@ -152,7 +154,7 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
 
   <div class="card" id="moneyCard">
     <h2>Club money <span class="newtag">NEW</span></h2>
-    <p class="mut">Write down what the club pays for, like a ref fee, field rental or snacks. FlatDues shows what came in, what went out and what's left.</p>
+    <p class="mut">Write down what the club pays for, like a ref fee, field rental or snacks. FlatDues shows what came in, what went out and what's left. Tap <b>Split it</b> on anything to ask members to cover it.</p>
     <div class="money3">
       <div><span>Money in</span><b id="mnIn"></b></div>
       <div><span>Spent</span><b id="mnOut"></b></div>
@@ -820,7 +822,7 @@ $('remAll').onclick=openRemindAll;
 // Collections: new, edit, new round
 let colMode=null;
 function openCol(mode){
-  colMode=mode;const c=col(),isNew=mode==='new';
+  colMode=mode;splitFrom=null;const c=col(),isNew=mode==='new';
   $('colTitle').textContent=isNew?'New collection':mode==='round'?'Start a new round':'Edit collection';
   $('colSub').textContent=isNew?'Collect for something else, like a tournament fee or jerseys. Same members, tracked separately.':mode==='round'?`Everyone will owe again for this collection. Your members and their own amounts stay.`:'';
   $('colName').value=isNew?'':c.name;$('colAmt').value=isNew?'':c.amount;$('colDue').value=isNew||mode==='round'?'':c.due;
@@ -1048,7 +1050,7 @@ function renderMoney(){
   $('mnLeftBox').classList.toggle('neg',l<0);
   $('mnNote').textContent=l<0?`You've spent ${money(-l)} more than came in.`:'Money in counts everything marked paid'+(club.cols.length>1?' across all your collections':'')+(club.carry?', plus past rounds.':'.');
   const xs=[...club.spent].sort((a,b)=>b.date.localeCompare(a.date));
-  $('spList').innerHTML=xs.map(x=>`<div class="row"><div class="who"><b>$</b><div>${esc(x.what)}<small>${fmtDate(x.date)}</small></div></div><div class="acts"><span class="spamt">${money(x.amt)}</span><button class="x" data-spdel="${esc(x.id)}" aria-label="Remove ${esc(x.what)}">×</button></div></div>`).join('');
+  $('spList').innerHTML=xs.map(x=>`<div class="row"><div class="who"><b>$</b><div>${esc(x.what)}<small>${fmtDate(x.date)}</small></div></div><div class="acts"><span class="spamt">${money(x.amt)}</span><button class="chip sm" data-spsplit="${esc(x.id)}" aria-label="Split ${esc(x.what)} among members">Split it</button><button class="x" data-spdel="${esc(x.id)}" aria-label="Remove ${esc(x.what)}">×</button></div></div>`).join('');
   if(!$('spDate').value)$('spDate').value=today();
 }
 function addSpend(){
@@ -1061,8 +1063,26 @@ function addSpend(){
   save();render();toast(`${what}: ${money(amt)} added`);
 }
 $('spAdd').onclick=addSpend;
+// Split it: turn something the club paid for into a new collection, shared by everyone on the list
+let splitFrom=null;
+function splitHint(){
+  if(!splitFrom)return;
+  const n=club.members.length,a=Math.round(Number($('colAmt').value)),t=a*n;
+  $('colSub').textContent=a>0?`${money(splitFrom.amt)} split by ${n} ${n===1?'member':'members'}: ${money(a)} each, ${money(t)} in all.`+(t>splitFrom.amt?' Rounded up to whole dollars so the club isn\'t short.':t<splitFrom.amt?` That's ${money(splitFrom.amt-t)} short of the cost.`:'')+' Add a due date if you like, then save and send pay links.':`${money(splitFrom.amt)} split by ${n} ${n===1?'member':'members'}.`;
+}
+function openSplit(x){
+  const n=club.members.length;
+  if(!n){toast('Add your members first, then split it.');return}
+  openCol('new');splitFrom=x;
+  $('colTitle').textContent='Split it among members';
+  $('colName').value=x.what;$('colAmt').value=Math.ceil(x.amt/n);
+  splitHint();setTimeout(()=>$('colDue').focus(),60);
+}
+$('colAmt').addEventListener('input',splitHint);
 ['spWhat','spAmt'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter')addSpend()});
 $('spList').onclick=e=>{
+  const sp=e.target.closest('[data-spsplit]');
+  if(sp){const x=club.spent.find(s=>s.id===sp.dataset.spsplit);if(x)openSplit(x);return}
   const t=e.target.closest('[data-spdel]');if(!t)return;
   const x=club.spent.find(s=>s.id===t.dataset.spdel);if(!x)return;
   if(!confirm(`Remove "${x.what}" (${money(x.amt)})?`))return;
