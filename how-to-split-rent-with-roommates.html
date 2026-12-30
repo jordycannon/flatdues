@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Split Rent With Roommates Fairly (Room Size, Couples, Deposits) | FlatDues</title>
+<meta name="description" content="How to split rent with roommates fairly: even split vs. room size vs. room size plus shared space, worked examples with real math, couples, private bathrooms, the deposit, someone moving out, and a message to copy.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/how-to-split-rent-with-roommates.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=seo-split-rent">Open app →</a></nav>
+<h1>How to Split Rent With Roommates Fairly</h1>
+<p class="sub">Even split, by room size, or room size plus shared space: how each method works, the same apartment worked out three ways, and what to do about couples, a private bathroom, the deposit and someone moving out.</p>
+<article class="guide">
+<p>If every bedroom is about the same, split the rent evenly and you're done. The arguments start when one room is bigger, has its own bathroom, or has two people in it. The fix is to <b>pick a method together before anyone signs or moves in</b>, write the numbers down, and use the same method for the deposit and any rent increase.</p>
+
+<h2>1. The three common ways to split rent</h2>
+<ul>
+<li><b>Evenly.</b> Rent ÷ number of roommates. Simple and fair when the rooms are close in size.</li>
+<li><b>By room size.</b> Each person pays in proportion to their bedroom's square footage. Easy math, but it ignores that everyone shares the kitchen, living room and bathrooms the same, so the small room often ends up paying very little.</li>
+<li><b>Shared space + room size (usually the fairest).</b> Split part of the rent evenly for the shared space (often somewhere around 40–50%), then split the rest by bedroom size. A private bathroom can count as extra room size.</li>
+</ul>
+<p>Some couples or friends with very different incomes split by income instead. That's a personal choice that works best when everyone brings it up themselves. Don't push it on a roommate.</p>
+
+<h2>2. Worked example: the same apartment, three ways</h2>
+<p>Made-up numbers so you can follow the math. Swap in your own.</p>
+<div class="box"><b>$2,400 a month, 3 roommates</b><br>Alex: big room, 200 sq ft, own bathroom<br>Bea: middle room, 150 sq ft<br>Cam: small room, 110 sq ft</div>
+<h3>Way 1: evenly</h3>
+<div class="box">$2,400 ÷ 3 = <b>$800 each</b></div>
+<p>Cam pays the same for a room barely half the size of Alex's, with no private bathroom. Cam probably won't think that's fair.</p>
+<h3>Way 2: by room size only</h3>
+<div class="box">Total bedroom size: 200 + 150 + 110 = 460 sq ft<br><br>Alex: $2,400 × 200/460 = <b>$1,043.48</b><br>Bea: $2,400 × 150/460 = <b>$782.61</b><br>Cam: $2,400 × 110/460 = <b>$573.91</b><br>Check: $1,043.48 + $782.61 + $573.91 = $2,400 ✓</div>
+<p>Now Alex pays almost twice what Cam pays, even though they share the same kitchen and living room. That swings too far the other way.</p>
+<h3>Way 3: 40% shared space + room size, private bathroom counts as +20%</h3>
+<div class="box">Shared space: 40% of $2,400 = $960 → $960 ÷ 3 = $320 each<br>Bedrooms: the other $1,440, split by size<br>Alex's room counts as 200 + 20% = 240 (own bathroom), so the total is 240 + 150 + 110 = 500<br><br>Alex: $1,440 × 240/500 = $691.20 + $320 = <b>$1,011.20</b><br>Bea: $1,440 × 150/500 = $432 + $320 = <b>$752</b><br>Cam: $1,440 × 110/500 = $316.80 + $320 = <b>$636.80</b><br>Check: $1,011.20 + $752 + $636.80 = $2,400 ✓</div>
+<p>This is the middle ground most roommates end up happy with: Alex pays more for the big room and the bathroom, but everyone pays the same for the space they all use. The <a href="./rent-split-calculator.html?ref=seo-split-rent">free rent split calculator</a> does this math for you, lets you pick the shared-space percentage, and writes the message to send.</p>
+
+<h2>3. Couples sharing a room</h2>
+<p>A couple in one bedroom should usually pay for <b>that room once</b>, but <b>two shares of the shared space</b>, because two people use the kitchen, living room and bathroom.</p>
+<div class="box"><b>$1,900 a month, 2 bedrooms, 3 people</b><br>Main bedroom, 180 sq ft: Dana + Eli (a couple)<br>Second bedroom, 130 sq ft: Fran<br><br>Shared space: 40% = $760 → ÷ 3 people = $253.33 each<br>Bedrooms: $1,140 split by size (180 + 130 = 310)<br>&nbsp;&nbsp;Main room: $1,140 × 180/310 = $661.94 → $330.97 each for Dana and Eli<br>&nbsp;&nbsp;Second room: $1,140 × 130/310 = $478.06<br><br>Dana: <b>$584.30</b> · Eli: <b>$584.30</b> (their room: $1,168.60)<br>Fran: <b>$731.40</b><br>Check: $584.30 + $584.30 + $731.40 = $1,900 ✓</div>
+<p>Fran pays more than either of them alone, because she has a room to herself, but a lot less than the couple pays together. Compare the other methods: an even three-way split ($633.33 each) means the couple pays only $1,266.67 for the bigger room and two people's use of the kitchen, and a room-size-only split (the couple $1,103.23 together, Fran $796.77) ignores that two people use the shared space.</p>
+
+<h2>4. Utilities are split differently</h2>
+<p>Room size matters for rent, but not much for the electric or internet bill: everyone uses those about the same. Most roommates split utilities <b>evenly by person</b>, even when rent isn't even. The <a href="./utility-bill-split-calculator.html?ref=seo-split-rent">utility bill split calculator</a> adds up the bills and who paid them, and the <a href="./how-to-split-utilities-with-roommates.html">utilities guide</a> covers bills in different names and people moving in mid-month.</p>
+
+<h2>5. The deposit</h2>
+<p>Split the security deposit <b>the same way as the rent</b>. If the deposit is one month's rent, each person puts in the same amount as their monthly share. In the example above that's $1,011.20, $752 and $636.80.</p>
+<p>Write down who paid what. When you move out, the landlord usually returns the deposit to one person, and you'll want a clear record of how to pay it back out, minus any damage you agree one person caused.</p>
+
+<h2>6. One person pays the landlord</h2>
+<p>Usually one roommate sends the full rent, and everyone else pays them. To keep it from turning into a monthly chase:</p>
+<ol>
+<li>Pick a due date a few days <b>before</b> rent is due, like the 28th for rent due on the 1st.</li>
+<li>Send the same message every month with each person's amount and a pay link.</li>
+<li>Remind only the people who haven't paid, not the whole group.</li>
+</ol>
+
+<h2>7. A message you can copy</h2>
+<div class="box"><pre>Rent split for the new place ($2,400/month) 🏠
+40% split evenly for shared space, the rest by room size (Alex's room counts +20% for the bathroom):
+Alex: $1,011.20
+Bea: $752
+Cam: $636.80
+Please send it by the 28th so rent goes out on time. Same split for the deposit. Thanks!</pre></div>
+
+<h2>8. Common problems (and fair fixes)</h2>
+<h3>Someone wants the big room but doesn't want to pay more</h3>
+<p>Offer it to whoever is willing to pay the most for it. If two people both want it at the same price, flip a coin. Agreeing on the price of each room <b>before</b> picking rooms avoids this.</p>
+<h3>One room has no closet, a window onto a wall, or gets street noise</h3>
+<p>Room size isn't everything. Knock a little off that room's share (a flat $25–$50 a month is common), and spread the difference across the others. Agree on it once and write it down.</p>
+<h3>Rent goes up at renewal</h3>
+<p>Keep the same percentages. If Cam paid about 26.5% before ($636.80 of $2,400), Cam pays about 26.5% of the new rent too. Re-running the same numbers in the calculator gives you the new amounts.</p>
+<h3>Someone moves out before the lease ends</h3>
+<p>Check your lease first: usually everyone on it is still responsible for the full rent. The person leaving normally keeps paying their share until they find a replacement the others (and the landlord, if needed) agree to.</p>
+<h3>Someone moves in or out mid-month</h3>
+<p>Prorate by days. In a 30-day month, someone who lives there 10 days pays 10/30 of their normal share, and the person they're replacing pays the other 20/30.</p>
+<h3>Someone is always late</h3>
+<p>Send one private message with their exact amount and a pay link so paying is one tap. Make one with the <a href="./payment-link-generator.html?ref=seo-split-rent">free payment link generator</a>.</p>
+
+<h2>9. Quick checklist</h2>
+<ol>
+<li>Measure (or estimate) each bedroom.</li>
+<li>Agree on the method: even, by size, or shared space + size.</li>
+<li>Decide on couples, private bathrooms and any room with a downside.</li>
+<li>Set a due date a few days before rent is due.</li>
+<li>Split the deposit the same way, and write down who paid what.</li>
+<li>Use the same percentages when the rent changes.</li>
+</ol>
+</article>
+<div class="cta" style="margin-bottom:10px">
+  <h3>Free tools for roommates</h3>
+  <a class="btn" href="./rent-split-calculator.html?ref=seo-split-rent">Rent split calculator</a>
+  <a class="btn alt" href="./utility-bill-split-calculator.html?ref=seo-split-rent">Utility bill split</a>
+  <a class="btn alt" href="./payment-link-generator.html?ref=seo-split-rent">Payment links</a>
+</div>
+<div class="cta">
+  <h3>Rent every month? Stop chasing your roommates 💸</h3>
+  <p>FlatDues gives each roommate their own pay link (Venmo, PayPal, Cash App or Zelle), lets you set a different amount for each person, and shows who's paid at a glance, so you only remind the person who still owes.</p>
+  <a class="btn" href="./app.html?ref=seo-split-rent">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./rent-split-calculator.html">Rent split calculator<span>Roommates with different-sized rooms</span></a><a href="./how-to-split-utilities-with-roommates.html">Split utilities with roommates<span>Electric, water and internet</span></a><a href="./who-owes-who-calculator.html">Who owes who calculator<span>Settle up in the fewest payments</span></a><a href="./subscription-split-calculator.html">Subscription split calculator<span>Wi-Fi, streaming and family plans</span></a><a href="./how-to-split-a-cabin-rental.html">Split a cabin rental<span>Evenly, by nights or by room</span></a><a href="./club-dues-guides.html">More guides<span>Group costs, clubs and teams</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
