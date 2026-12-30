@@ -320,6 +320,11 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
     <div id="colInst"></div>
     <p class="hint" id="colInstHint"></p>
   </div>
+  <div id="colAskWrap">
+    <div class="checks" style="margin-top:14px"><label><input type="checkbox" id="colAskOn"> Ask members a question <span class="newtag">NEW</span></label></div>
+    <div id="colAskBox" class="hide"><label for="colAsk">Your question</label><input id="colAsk" maxlength="60" placeholder="Jersey size? (S, M, L, XL)"></div>
+    <p class="hint hide" id="colAskHint">Their pay page asks it. Their answer is added to the Venmo note and to the "I've paid" email they send you.</p>
+  </div>
   <div id="colCoWrap" class="hide">
     <div class="checks" style="margin-top:14px"><label><input type="checkbox" id="colCo"> Keep what's still owed</label></div>
     <p class="hint" id="colCoHint"></p>
@@ -386,7 +391,9 @@ function norm(c){
     // Early bird: x.eb={off:$ off, by:last day for the lower price, at:when it was turned on}
     if(x.eb&&typeof x.eb==='object'&&Math.round(Number(x.eb.off))>=1&&validDate(x.eb.by))x.eb={off:Math.round(Number(x.eb.off)),by:x.eb.by,at:Number(x.eb.at)||0};else delete x.eb;
     // Late fee: x.lf={amt:$ added after the due date, at:when it was turned on}
-    if(x.lf&&typeof x.lf==='object'&&Math.round(Number(x.lf.amt))>=1)x.lf={amt:Math.round(Number(x.lf.amt)),at:Number(x.lf.at)||0};else delete x.lf});
+    if(x.lf&&typeof x.lf==='object'&&Math.round(Number(x.lf.amt))>=1)x.lf={amt:Math.round(Number(x.lf.amt)),at:Number(x.lf.at)||0};else delete x.lf;
+    // Ask a question: x.ask is shown on pay pages (like "Jersey size?"); the answer comes back in the payment note and "I've paid" email
+    if(typeof x.ask==='string'&&x.ask.trim())x.ask=x.ask.trim().replace(/\s+/g,' ').slice(0,60);else delete x.ask});
   c.members.forEach(m=>{if(!m.s||typeof m.s!=='object')m.s={}});
   // Club money: what the club spent, plus money collected in past rounds
   c.spent=(Array.isArray(c.spent)?c.spent:[]).filter(x=>x&&Number(x.amt)>0).map(x=>({id:typeof x.id==='string'?x.id:newId(),what:String(x.what||'Spending').slice(0,60),amt:Math.round(Number(x.amt)),date:validDate(x.date)||today()}));
@@ -501,7 +508,7 @@ function payLink(m){
   const c=col(),d={c:club.name,r:c.name,a:left(m)||due(m),m:m.name,e:club.email,p:club.pay},np=nowPart(m);
   if(np){d.a=np.amt;d.u=np.date;d.i=np.label;if(left(m)>np.amt)d.t=left(m)}
   else if(c.due)d.u=c.due;
-  ebLink(d,m,c);lfLink(d,m,c);xtLink(d);
+  ebLink(d,m,c);lfLink(d,m,c);xtLink(d);if(c.ask)d.k=c.ask;
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   return new URL('pay.html#'+b,location.href).href;
 }
@@ -520,7 +527,7 @@ function allCols(m){const cs=owedCols(m),k=col().id;return [...cs.filter(c=>c.id
 function allTotal(m){return allCols(m).reduce((a,c)=>a+askNow(m,c),0)}
 function combineOn(){return club.combine!==false}
 function useAll(m){return combineOn()&&owedCols(m).length>1}
-function itemFor(m,c){const np=nowPart(m,c),it={r:c.name,a:askNow(m,c)};if(np){it.u=np.date;it.i=np.label}else if(c.due)it.u=c.due;ebLink(it,m,c);lfLink(it,m,c);return it}
+function itemFor(m,c){const np=nowPart(m,c),it={r:c.name,a:askNow(m,c)};if(np){it.u=np.date;it.i=np.label}else if(c.due)it.u=c.due;ebLink(it,m,c);lfLink(it,m,c);if(c.ask)it.k=c.ask;return it}
 function allLink(m){
   const x=allCols(m).map(c=>itemFor(m,c)),d={c:club.name,r:'Everything you owe',a:x.reduce((a,i)=>a+i.a,0),m:m.name,e:club.email,p:club.pay,x};xtLink(d);
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
@@ -833,6 +840,7 @@ function openCol(mode){
   $('colEb').checked=!!eb;$('colEbOff').value=eb?eb.off:'';$('colEbBy').value=eb?eb.by:'';ebUI();
   const lf=mode==='edit'&&c.lf?c.lf:null;
   $('colLf').checked=!!lf;$('colLfAmt').value=lf?lf.amt:'';lfUI();
+  const ask=!isNew&&c.ask?c.ask:'';$('colAskOn').checked=!!ask;$('colAsk').value=ask;askUI();
   $('colDel').classList.toggle('hide',mode!=='edit'||club.cols.length<2);
   // Carry over: on a new round, members who still owe keep that amount on its own collection
   const ow=mode==='round'?club.members.filter(m=>left(m,c)>0):[];
@@ -874,6 +882,10 @@ $('colLf').onchange=()=>{lfUI();if($('colLf').checked)$('colLfAmt').focus()};
 $('colLfAmt').oninput=lfUI;$('colDue').addEventListener('input',lfUI);$('colDue').addEventListener('change',lfUI);
 $('colEbOff').oninput=ebUI;$('colEbBy').oninput=ebUI;$('colEbBy').onchange=ebUI;
 
+// Ask-a-question fields
+function askUI(){const on=$('colAskOn').checked;$('colAskBox').classList.toggle('hide',!on);$('colAskHint').classList.toggle('hide',!on)}
+$('colAskOn').onchange=()=>{askUI();if($('colAskOn').checked)$('colAsk').focus()};
+
 $('colSave').onclick=()=>{
   const name=$('colName').value.trim(),amount=Math.round(Number($('colAmt').value)),n=+$('colParts').value;
   let due=validDate($('colDue').value),inst=null;
@@ -904,6 +916,11 @@ $('colSave').onclick=()=>{
     const old=colMode==='edit'&&col().lf;
     lf={amt:f,at:old&&old.at!=null?old.at:Date.now()};
   }
+  let ask='';
+  if($('colAskOn').checked){
+    ask=$('colAsk').value.trim().replace(/\s+/g,' ').slice(0,60);
+    if(!ask){$('colErr').textContent='Type the question you want to ask, or untick it.';return}
+  }
   const fields={name,amount,due};
   // Work out what's still owed before the round resets
   let co=null;
@@ -911,8 +928,8 @@ $('colSave').onclick=()=>{
     const c=col(),ls=club.members.map(m=>[m,left(m,c)]),mx=Math.max(0,...ls.map(x=>x[1]));
     if(mx>0)co={name:('Still owed: '+c.name).slice(0,60),amount:mx,due:c.due||'',ls};
   }
-  if(colMode==='new'){const id=newId(),c={id,...fields};if(inst)c.inst=inst;if(eb)c.eb=eb;if(lf)c.lf=lf;club.cols.push(c);club.cur=id;toast(name+' added')}
-  else{const c=col();if(colMode==='round')club.carry=(club.carry||0)+club.members.reduce((a,m)=>a+got(m,c),0);Object.assign(c,fields);if(inst)c.inst=inst;else delete c.inst;if(eb)c.eb=eb;else delete c.eb;if(lf)c.lf=lf;else delete c.lf;
+  if(colMode==='new'){const id=newId(),c={id,...fields};if(inst)c.inst=inst;if(eb)c.eb=eb;if(lf)c.lf=lf;if(ask)c.ask=ask;club.cols.push(c);club.cur=id;toast(name+' added')}
+  else{const c=col();if(colMode==='round')club.carry=(club.carry||0)+club.members.reduce((a,m)=>a+got(m,c),0);Object.assign(c,fields);if(inst)c.inst=inst;else delete c.inst;if(eb)c.eb=eb;else delete c.eb;if(lf)c.lf=lf;else delete c.lf;if(ask)c.ask=ask;else delete c.ask;
     if(colMode==='round'){const id=col().id;club.members.forEach(m=>{const a=m.s[id]&&m.s[id].amt;delete m.s[id];if(a>0)m.s[id]={amt:a}});
       if(co){const nid=newId();club.cols.push({id:nid,name:co.name,amount:co.amount,due:co.due});co.ls.forEach(([m,l])=>{m.s[nid]=l>0?(l===co.amount?{}:{amt:l}):{waived:true}})}
       toast(co?'New round started. Still owed kept.':'New round started')}}
@@ -1166,7 +1183,7 @@ $('restoreFile').onchange=()=>{
 // QR pay poster: one club-wide pay link (pay.html asks the member's name) drawn as a printable image
 function posterLink(amt){
   const c=col(),d={q:1,c:club.name,r:c.name,a:amt,e:club.email,p:club.pay};xtLink(d);
-  if(c.due)d.u=c.due;
+  if(c.due)d.u=c.due;if(c.ask)d.k=c.ask;
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   return new URL('pay.html#'+b,location.href).href;
 }
