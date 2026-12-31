@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone Bill Split Calculator: Split a Family Phone Plan | FlatDues</title>
+<meta property="og:title" content="Phone Bill Split Calculator: Split a Family Phone Plan | FlatDues">
+<meta property="og:description" content="Free phone bill split calculator: split a family or friends phone plan fairly. The plan and taxes split evenly, and each person adds their own phone payment, insurance or extras. Get each person's total, Venmo pay links and a message to send.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlatDues">
+<meta property="og:image" content="https://jordycannon.github.io/flatdues/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://jordycannon.github.io/flatdues/phone-bill-split-calculator.html">
+<meta name="description" content="Free phone bill split calculator: split a family or friends phone plan fairly. The plan and taxes split evenly, and each person adds their own phone payment, insurance or extras. Get each person's total, Venmo pay links and a message to send.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/phone-bill-split-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.people{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.2fr 1fr 40px;gap:8px;align-items:center}
+.prow button{height:44px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-size:18px;color:var(--mut);cursor:pointer}
+.add{margin-top:10px;padding:10px 16px;border:1px dashed var(--g4);background:var(--g1);border-radius:999px;font:inherit;font-weight:700;color:var(--g8);cursor:pointer}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.res{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.res th{text-align:left;color:var(--g2);font-weight:600;font-size:13px;padding:4px 0}
+.res th:not(:first-child),.res td:not(:first-child){text-align:right}
+.res td{padding:7px 0;border-top:1px solid rgba(255,255,255,.15)}
+.res td:last-child{font-weight:800}
+.res td a{color:var(--g2);font-size:13px;font-weight:600}
+.big{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.tones button{min-height:44px}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:44px;padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.seg button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.res td+td,.res th+th{padding-left:10px}
+.res td:not(:first-child){white-space:nowrap}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=phone-split">Open app →</a></nav>
+<h1>Phone Bill Split Calculator</h1>
+<p class="sub">Sharing a phone plan with family or friends? Type the plan price and taxes, then add anything that's just one person's, like a phone they're paying off. You'll see what each person owes, with pay links and a message to send.</p>
+<div class="card">
+  <div class="row">
+    <div><label for="plan">Plan price for all lines ($/month)</label><input id="plan" type="number" min="0" step="0.01" value="160" inputmode="decimal"></div>
+    <div><label for="tax">Taxes and fees ($/month)</label><input id="tax" type="number" min="0" step="0.01" value="22" inputmode="decimal"></div>
+  </div>
+  <p class="hint">Find both on the itemized bill in your carrier's app. Shared add-ons everyone uses can go in the plan price.</p>
+  <label>Everyone on the plan, and their own extras</label>
+  <p class="hint">Extras are just that person's: a phone payment, phone insurance, a watch line, international calling. Leave it at 0 if none. Put yourself (the account holder) first.</p>
+  <div class="people" id="people"></div>
+  <button type="button" class="add" id="addP">+ Add a line</button>
+  <label>Does the account holder pay a share of the plan?</label>
+  <div class="seg" id="own"><button type="button" data-v="1" class="on">Yes, split with everyone</button><button type="button" data-v="0">No, the others split it</button></div>
+  <label for="venmo">Your Venmo username (optional, for pay links)</label><input id="venmo" placeholder="your-venmo-name">
+  <div class="result" id="out">
+    <div class="small">The shared plan + taxes, per line</div>
+    <div class="big" id="share">$0</div>
+    <div class="small" id="detail"></div>
+    <table class="res"><thead><tr><th>Who</th><th>Plan</th><th>Extras</th><th>Total</th></tr></thead><tbody id="res"></tbody></table>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+  </div>
+</div>
+<section id="split-else" style="margin:28px 0 0"><h2 style="font-size:20px;margin:0 0 10px">Splitting something else?</h2><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./subscription-split-calculator.html">🎧 Streaming</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./utility-bill-split-calculator.html">💡 Utilities</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./rent-split-calculator.html">🏠 Rent</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./bill-split-calculator.html">🍽️ Dinner</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./gas-money-calculator.html">⛽ Gas</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./split-calculator.html">See all →</a></section>
+<article class="guide">
+<h2>How the math works</h2>
+<p>Add the plan price and the taxes and fees, and divide by the number of lines that pay a share. Then add each person's own extras on top. Shares are rounded up to the next cent, so the account holder is never short.</p>
+<div class="box"><b>Example: 4 lines, $160 plan + $22 taxes</b><br>$182 ÷ 4 = <b>$45.50 per line</b><br>Dana is paying off a phone ($30): $45.50 + $30 = <b>$75.50</b><br>Eli has a phone ($25) and insurance ($15): $45.50 + $40 = <b>$85.50</b><br>Fran and the account holder: <b>$45.50</b> each<br><br>Check: $45.50 + $75.50 + $85.50 + $45.50 = $252, the whole bill ✓</div>
+<h2>What counts as "extras"?</h2>
+<p>Anything on the bill that belongs to one person: monthly payments on a phone, tablet or watch they're paying off, insurance on their device, a line add-on only they use, and overage or roaming charges they caused. Everything else is shared.</p>
+<h2>Why not just split the whole bill evenly?</h2>
+<p>Because then someone keeping an old phone helps pay for someone else's new one. Splitting the plan evenly and keeping phone payments personal is what most families and friend groups find fair. The full guide on <a href="./how-to-split-a-family-phone-plan.html">how to split a family phone plan</a> covers people joining or leaving, parents paying for adult kids, and other common problems.</p>
+<h2>When the bill changes</h2>
+<p>When someone pays off their phone, set their extras to 0. When someone joins or leaves, add or remove their line and update the plan price from the new bill. The first bill after a change may have a partial month on it: for that one bill, you can go by what the carrier lists on each line.</p>
+</article>
+<div class="cta">
+  <h3>Same phone bill every month? Let FlatDues chase it for you 💸</h3>
+  <p>FlatDues gives each person on the plan their own pay page (Venmo, PayPal, Cash App or Zelle), lets you set a different amount for anyone with a phone payment, and shows who's paid at a glance, so you only remind the person who still owes.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=phone-split">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./how-to-split-a-family-phone-plan.html">How to split a family phone plan<span>Shared plan vs. each person's phone</span></a><a href="./subscription-split-calculator.html">Subscription split calculator<span>Split a family plan by month or year</span></a><a href="./utility-bill-split-calculator.html">Utility bill split<span>Roommate bills, by days if someone moved</span></a><a href="./who-owes-who-calculator.html">Who owes who calculator<span>Settle up in the fewest payments</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const val=el=>{const v=parseFloat(el.value);return isFinite(v)&&v>0?v:0};
+let own=1;
+const start=[['Me',0],['Dana',30],['Eli',40],['Fran',0]];
+function addRow(name,extra){
+  if($('people').children.length>=12)return;
+  const d=document.createElement('div');d.className='prow';
+  const n=document.createElement('input');n.value=name;n.maxLength=30;n.placeholder='Name';n.setAttribute('aria-label','Name');
+  const e=document.createElement('input');e.type='number';e.min='0';e.step='0.01';e.inputMode='decimal';e.value=extra;e.setAttribute('aria-label','Their own extras ($/month)');
+  const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove line');
+  x.onclick=()=>{if($('people').children.length>2){d.remove();build()}};
+  [n,e].forEach(i=>i.addEventListener('input',build));
+  d.append(n,e,x);$('people').appendChild(d);
+}
+start.forEach(([a,b])=>addRow(a,b));
+$('addP').onclick=()=>{addRow('Person '+($('people').children.length+1),0);build()};
+document.querySelectorAll('#own button').forEach(b=>b.onclick=()=>{own=+b.dataset.v;document.querySelectorAll('#own button').forEach(x=>x.classList.toggle('on',x===b));build()});
+const up=x=>Math.ceil(Math.round(x*1e6)/1e6*100-1e-9)/100;
+function build(){
+  const plan=val($('plan')),tax=val($('tax')),shared=plan+tax;
+  const ppl=[...$('people').children].map((r,i)=>{const [n,e]=r.querySelectorAll('input');return{name:n.value.trim()||('Person '+(i+1)),extra:Math.round(val(e)*100)/100}});
+  const payers=own?ppl.length:ppl.length-1;
+  const per=payers>0?up(shared/payers):0;
+  const vn=$('venmo').value.trim().replace(/^@/,'');
+  $('share').textContent=money(per);
+  const tb=$('res');tb.replaceChildren();let total=0,back=0;const lines=[];
+  ppl.forEach((p,i)=>{
+    const ps=(i===0&&!own)?0:per,t=Math.round((ps+p.extra)*100)/100;total+=t;if(i>0)back+=t;
+    const tr=document.createElement('tr');
+    [p.name+(i===0?' (account)':''),money(ps),p.extra?money(p.extra):'$0'].forEach(s=>{const td=document.createElement('td');td.textContent=s;tr.appendChild(td)});
+    const td=document.createElement('td');td.textContent=money(t);
+    if(i>0&&vn&&t>0){const a=document.createElement('a');a.href='https://venmo.com/'+encodeURIComponent(vn)+'?txn=pay&amount='+t.toFixed(2)+'&note='+encodeURIComponent('Phone bill');a.target='_blank';a.rel='noopener';a.textContent=' pay';td.append(document.createElement('br'),a)}
+    tr.appendChild(td);tb.appendChild(tr);
+    if(i>0)lines.push(p.name+' '+money(t));
+  });
+  const extras=ppl.reduce((s,p)=>s+p.extra,0);
+  $('detail').textContent=money(shared)+' shared ÷ '+payers+' '+(payers===1?'line':'lines')+' · whole bill '+money(shared+extras)+' · '+money(back)+' comes back to you';
+  $('msg').textContent=!shared?'':'Phone bill this month: '+money(shared+extras)+' 📱\nShared plan + taxes: '+money(shared)+' ÷ '+payers+' = '+money(per)+' each\nPlus your own phone or extras if you have any:\n'+lines.join(' · ')+(vn?'\nVenmo: @'+vn:'')+'\nThanks!';
+  $('useIt').href='./app.html?ref=phone-split'+(per>0?'&amount='+Math.ceil(per):'')+'&club='+encodeURIComponent('Phone bill');
+}
+['plan','tax','venmo'].forEach(id=>$(id).addEventListener('input',build));
+async function copyMsg(){const btn=$('copyMsg'),o=btn.textContent;try{await navigator.clipboard.writeText($('msg').textContent);btn.textContent='Copied ✓'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}
+$('copyMsg').onclick=copyMsg;
+build();
+</script>
+<script src="./share.js"></script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
