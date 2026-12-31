@@ -77,7 +77,9 @@ if(poster){d.m=''}
 if(!d||!d.c||!d.a||!d.p||(!poster&&!d.m)){$('bad').classList.remove('hide')}else{
   const amt=Math.round(d.a);
   $('pClub').textContent=d.c;
-  $('pHi').textContent=poster?'Pay your dues':`Hi ${d.m.split(' ')[0]}, your dues are ready`;
+  // Family link (d.f): one parent pays for several members; d.m is the family name
+  const fam=!!(d.f&&items.length>1);
+  $('pHi').textContent=poster?'Pay your dues':fam?`Hi ${d.m}, your dues are ready`:`Hi ${d.m.split(' ')[0]}, your dues are ready`;
   if(poster)$('pNameWrap').classList.remove('hide');
   $('pRound').textContent=d.r;
   if(/^\d{4}-\d{2}-\d{2}$/.test(d.u||'')){const dt=new Date(d.u+'T12:00:00'),z=n=>String(n).padStart(2,'0'),n=new Date(),t=`${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}`;
@@ -86,7 +88,7 @@ if(!d||!d.c||!d.a||!d.p||(!poster&&!d.m)){$('bad').classList.remove('hide')}else
   if(typeof d.i==='string'&&d.i)$('pRound').textContent=d.r+' · '+d.i+$('pRound').textContent.slice(d.r.length);
   $('pAmt').textContent='$'+amt;
   if(items.length>1){
-    $('pRound').textContent=`Everything you owe · ${items.length} items`;
+    $('pRound').textContent=`Everything ${fam?'your family owes':'you owe'} · ${items.length} items`;
     const box=document.createElement('div');box.className='items';
     box.innerHTML=items.map(i=>{const w=[typeof i.i==='string'?i.i:'',dueWords(i.u)].filter(Boolean).join(' · ');
       return `<div class="row"><div>${esc(i.r)}${w?`<small>${esc(w)}</small>`:''}</div><b>$${Math.round(i.a)}</b></div>`}).join('');

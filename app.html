@@ -41,6 +41,7 @@ dialog h2{margin-bottom:4px}
 dialog textarea{min-height:150px;font-size:15px}
 input[type=date]{min-height:48px}
 .acts .btn{white-space:nowrap}
+.fam{display:inline-block;font-size:12px;font-weight:600;color:#6b4e00;background:#fff7d6;padding:1px 8px;border-radius:99px;margin-left:6px}
 .rate{display:inline-block;font-size:12px;font-weight:600;color:var(--g8);background:var(--g1);padding:1px 8px;border-radius:99px;margin-left:6px}
 .sep{border:none;border-top:1px solid var(--line);margin:18px 0 4px}
 .tick{width:22px;height:22px;flex:none;accent-color:var(--g6);cursor:pointer}
@@ -49,7 +50,7 @@ input[type=date]{min-height:48px}
 .selbar .btnrow{margin-top:0;gap:8px;align-items:center}
 .selbar input{width:96px;padding:8px 10px;font-size:15px;border-color:transparent}
 .selbar .btn{background:#fff;color:var(--g9)}.selbar .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
-.checks{display:grid;gap:8px;margin:4px 0 6px}
+.checks{display:grid;gap:8px;margin:4px 0 6px}.checks.hide{display:none}
 .checks label{display:flex;align-items:center;gap:10px;margin:0;font-weight:500;color:var(--ink);cursor:pointer}
 .checks input{width:20px;height:20px;accent-color:var(--g6)}
 select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
@@ -140,7 +141,7 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
         <button class="btn ghost small" id="selDone">Done</button>
       </div>
     </div>
-    <p class="hint" id="listHint">Tap someone's status to mark them paid or give them their own amount (family, sibling or student rate).</p>
+    <p class="hint" id="listHint">Tap someone's status to mark them paid, give them their own amount (family, sibling or student rate) or put them in a family that pays together.</p>
     <div class="addrow">
       <input id="mName" placeholder="Member name">
       <button class="btn" id="addBtn">Add</button>
@@ -247,6 +248,15 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
     <button class="btn ghost" id="stAmtSave">Set</button>
   </div>
   <p class="hint" id="stAmtHint">For a family, sibling or student rate. Everyone else pays the club amount.</p>
+  <hr class="sep">
+  <label for="stFam">Family that pays together <span class="newtag">NEW</span></label>
+  <div class="partrow">
+    <input id="stFam" maxlength="40" placeholder="Lee family" list="famList" autocomplete="off">
+    <button class="btn ghost" id="stFamSave">Save</button>
+  </div>
+  <datalist id="famList"></datalist>
+  <p class="hint" id="stFamHint"></p>
+  <div class="hide" id="stFamPaidWrap" style="margin-top:10px"><button class="btn ghost full" id="stFamPaid"></button></div>
   <p class="err" id="stErr"></p>
   <div style="text-align:center;margin-top:6px"><button class="linkbtn" id="stClose">Close</button></div>
 </dialog>
@@ -401,7 +411,9 @@ function norm(c){
     if(x.lf&&typeof x.lf==='object'&&Math.round(Number(x.lf.amt))>=1)x.lf={amt:Math.round(Number(x.lf.amt)),at:Number(x.lf.at)||0};else delete x.lf;
     // Ask a question: x.ask is shown on pay pages (like "Jersey size?"); the answer comes back in the payment note and "I've paid" email
     if(typeof x.ask==='string'&&x.ask.trim())x.ask=x.ask.trim().replace(/\s+/g,' ').slice(0,60);else delete x.ask});
-  c.members.forEach(m=>{if(!m.s||typeof m.s!=='object')m.s={}});
+  c.members.forEach(m=>{if(!m.s||typeof m.s!=='object')m.s={};
+    // Family: members with the same family name pay together (one pay link, one reminder)
+    if(typeof m.fam==='string'&&m.fam.trim())m.fam=m.fam.trim().replace(/\s+/g,' ').slice(0,40);else delete m.fam});
   // Club money: what the club spent, plus money collected in past rounds
   c.spent=(Array.isArray(c.spent)?c.spent:[]).filter(x=>x&&Number(x.amt)>0).map(x=>({id:typeof x.id==='string'?x.id:newId(),what:String(x.what||'Spending').slice(0,60),amt:Math.round(Number(x.amt)),date:validDate(x.date)||today()}));
   c.carry=Math.max(0,Math.round(Number(c.carry))||0);
@@ -540,7 +552,33 @@ function allLink(m){
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   return new URL('pay.html#'+b,location.href).href;
 }
-function linkFor(m){return useAll(m)?allLink(m):payLink(m)}
+// Family: members with the same family name (like siblings with one parent paying) get one pay link
+// and one reminder for everything they owe together. Each member is still tracked on their own.
+function famKey(m){return (m.fam||'').trim().toLowerCase()}
+function famOf(m){const k=famKey(m);return k?club.members.filter(x=>famKey(x)===k):[m]}
+function famName(m){return (m.fam||'').trim()}
+function firstName(n){return n.trim().split(/\s+/)[0]}
+// Name used on the family's pay page: first name, or full name if two in the family share a first name
+function famLabel(f){const fn=firstName(f.name).toLowerCase();return famOf(f).filter(x=>firstName(x.name).toLowerCase()===fn).length>1?f.name.trim():firstName(f.name)}
+// What each family member owes now: the current collection, or everything they owe when "include everything" is on
+function famCols(f){if(combineOn())return allCols(f);const c=col();return isOpen(f,c)&&askNow(f,c)>0?[c]:[]}
+function famItems(m){return famOf(m).flatMap(f=>famCols(f).map(c=>({f,c})))}
+function famTotal(m){return famItems(m).reduce((a,{f,c})=>a+askNow(f,c),0)}
+// Only worth a family link when 2+ people in the family owe something
+function useFam(m){const fs=famOf(m);return fs.length>1&&fs.filter(f=>famCols(f).length).length>1}
+function famLink(m){
+  const x=famItems(m).map(({f,c})=>{const it=itemFor(f,c);it.r=famLabel(f)+': '+c.name;return it});
+  const d={c:club.name,r:'Everything your family owes',a:x.reduce((a,i)=>a+i.a,0),m:famName(m),e:club.email,p:club.pay,x,f:1};xtLink(d);
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+  return new URL('pay.html#'+b,location.href).href;
+}
+function famMsg(m){
+  const its=famItems(m),ppl=famOf(m).filter(f=>famCols(f).length).length;
+  return `Hi ${famName(m)},\n\nHere's what your family owes for ${club.name} (${ppl} people):\n\n${its.map(({f,c})=>itemWords(f,c).replace(/^• /,'• '+famLabel(f)+': ')).join('\n')}\n\nTotal: ${money(famTotal(m))}\n\nYou can pay it all at once here:\n${famLink(m)}\n\nThanks!`;
+}
+// Email for a family reminder: this member's, or the first one in the family who has one
+function mailTo(m){if(m.email)return m.email;if(!useFam(m))return '';const f=famOf(m).find(x=>x.email);return f?f.email:''}
+function linkFor(m){return useFam(m)?famLink(m):useAll(m)?allLink(m):payLink(m)}
 
 function pillText(m){
   const s=status(m);
@@ -581,7 +619,8 @@ function render(){
     const oth=o?owedCols(m).filter(c=>c.id!==col().id):[];
     const othBit=oth.length?`Also owes ${money(oth.reduce((a,c)=>a+askNow(m,c),0))} for ${oth.length===1?esc(oth[0].name):oth.length+' other collections'}`:'';
     const rc=S(m).rc;
-    const sub=[partBit,othBit,m.email?esc(m.email):'',o&&rem?'Reminded '+fmtStamp(rem):'',s==='paid'&&rc?'Receipt sent '+fmtStamp(rc):''].filter(Boolean).join(' · ');
+    const famBit=o&&useFam(m)?`Pays with ${famOf(m).filter(f=>f!==m).map(f=>esc(firstName(f.name))).join(', ')}`:'';
+    const sub=[partBit,othBit,famBit,m.email?esc(m.email):'',o&&rem?'Reminded '+fmtStamp(rem):'',s==='paid'&&rc?'Receipt sent '+fmtStamp(rc):''].filter(Boolean).join(' · ');
     const acts=selMode
       ?`<span class="pill ${s}">${pillText(m)}</span><input type="checkbox" class="tick" data-sel="${i}" ${sel.has(i)?'checked':''} aria-label="Select ${esc(m.name)}">`
       :`${o?`<button class="btn small" data-rem="${i}">Remind</button><button class="btn ghost small" data-copy="${i}">Copy link</button>`:''}${s==='paid'?`<button class="btn ghost small" data-rcpt="${i}">${rc?'Receipt ✓':'Receipt'}</button>`:''}
@@ -589,7 +628,7 @@ function render(){
         <button class="x" data-del="${i}" aria-label="Remove ${esc(m.name)}">×</button>`;
     return `
     <div class="row"${selMode?` data-selrow="${i}" style="cursor:pointer"`:''}>
-      <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}${custom(m)?`<span class="rate">${money(base(m))} rate</span>`:''}${overdue(m)?'<span class="claim od">Overdue</span>':''}${sub?`<small>${sub}</small>`:''}</div></div>
+      <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}${custom(m)?`<span class="rate">${money(base(m))} rate</span>`:''}${famOf(m).length>1?`<span class="fam">${esc(famName(m))}</span>`:''}${overdue(m)?'<span class="claim od">Overdue</span>':''}${sub?`<small>${sub}</small>`:''}</div></div>
       <div class="acts">${acts}</div>
     </div>`}).join('');
   $('listHint').classList.toggle('hide',!ms.length||selMode);
@@ -616,6 +655,9 @@ function openStatus(i){
   $('stAmt').value=custom(m)?base(m):'';$('stAmt').placeholder=col().amount;
   $('stAmtSave').textContent=custom(m)?'Save':'Set';
   stAmtHint(m);
+  $('stFam').value=m.fam||'';
+  $('famList').innerHTML=[...new Set(club.members.map(famName).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('');
+  stFamUI(m);
   openDlg('stDlg');
 }
 function stText(m){
@@ -677,6 +719,35 @@ function saveAmt(){
 $('stAmtSave').onclick=saveAmt;
 $('stAmt').onkeydown=e=>{if(e.key==='Enter')saveAmt()};
 
+// Family that pays together
+function famOpen(m){return famOf(m).filter(f=>isOpen(f))}
+function stFamUI(m){
+  const fs=famOf(m),others=fs.filter(f=>f!==m);
+  $('stFamHint').innerHTML=others.length
+    ?`Pays together with ${others.map(f=>esc(f.name)).join(', ')}. When 2 or more of them owe, they get one pay link and one reminder for everything. <button class="linkbtn" id="stFamOut" style="font-size:13px">Take ${esc(firstName(m.name))} out</button>`
+    :'Give siblings or a couple the same family name. They get one pay link and one reminder for everything they owe together. Each person is still tracked on their own.';
+  const b=$('stFamOut');if(b)b.onclick=()=>setFam(m,'');
+  const op=famOpen(m);
+  $('stFamPaidWrap').classList.toggle('hide',!(others.length&&op.length>1));
+  $('stFamPaid').textContent=`Mark the whole ${famName(m)} paid (${op.length} people)`;
+}
+function setFam(m,v){
+  v=String(v||'').trim().replace(/\s+/g,' ').slice(0,40);
+  // Match an existing family name whatever the capitals, so "lee family" joins "Lee family"
+  const same=v&&club.members.find(x=>x!==m&&famKey(x)===v.toLowerCase());
+  if(same)v=same.fam;
+  if(v)m.fam=v;else delete m.fam;
+  save();render();$('stFam').value=m.fam||'';stFamUI(m);
+  const n=famOf(m).length;
+  toast(!v?`${firstName(m.name)} doesn't pay with a family now`:n>1?`${firstName(m.name)} now pays with the ${v} (${n} people)`:`${firstName(m.name)} is in the ${v}. Add a sibling to it too.`);
+}
+$('stFamSave').onclick=()=>{if(stIdx==null)return;setFam(club.members[stIdx],$('stFam').value)};
+$('stFam').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('stFamSave').click()}};
+$('stFamPaid').onclick=()=>{
+  if(stIdx==null)return;const m=club.members[stIdx],op=famOpen(m);
+  op.forEach(f=>setStatus(f,'paid'));save();render();closeStatus();toast(`${op.length} in the ${famName(m)} marked paid`);
+};
+
 // Reminders
 function dueWords(c=col()){if(!c.due)return '';if(c.due===today())return 'due today';return (pastDue(c)?'was due ':'due ')+fmtDate(c.due)}
 function itemWords(m,c){const np=nowPart(m,c),w=[np?`${np.label.toLowerCase()}, ${dateWords(np.date)}`:dueWords(c),ebOpen(c)&&ebOff(m,c)>0?`early-bird price if paid by ${fmtDate(c.eb.by)}`:'',lfFee(m,c)>0?`includes ${money(c.lf.amt)} late fee`:lfOn(c)&&!S(m,c).nl?`${money(c.lf.amt)} late fee after ${fmtDate(c.due)}`:''].filter(Boolean).join(', ');return `• ${c.name}: ${money(askNow(m,c))}${w?` (${w})`:''}`}
@@ -685,6 +756,7 @@ function allMsg(m){
   return `Hi ${first},\n\nHere's everything you owe for ${club.name}:\n\n${allCols(m).map(c=>itemWords(m,c)).join('\n')}\n\nTotal: ${money(allTotal(m))}\n\nYou can pay it all at once here:\n${allLink(m)}\n\nThanks!`;
 }
 function reminderMsg(m){
+  if(useFam(m))return famMsg(m);
   if(useAll(m))return allMsg(m);
   const c=col(),first=m.name.trim().split(/\s+/)[0],dw=dueWords(c),tail=dw?(pastDue(c)?`, which ${dw}`:`, ${dw}`):'',np=nowPart(m);
   if(np){
@@ -708,25 +780,32 @@ function groupMsg(){
     open.map(m=>{const np=nowPart(m);return `• ${m.name}: ${np?`${money(np.amt)} now (${np.label.toLowerCase()})`:money(left(m))}\n${payLink(m)}`}).join('\n\n')+`\n\nAlready paid? Let me know and I'll mark you off. Thanks!`;
 }
 function smsHref(text){return 'sms:?&body='+encodeURIComponent(text)}
-function mailHref(m,text){return `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(useAll(m)?'Reminder: what you owe for '+club.name:'Reminder: '+col().name+' for '+club.name)}&body=${encodeURIComponent(text)}`}
+function mailHref(m,text){return `mailto:${encodeURIComponent(mailTo(m))}?subject=${encodeURIComponent(useFam(m)?'Reminder: what the '+famName(m)+' owes for '+club.name:useAll(m)?'Reminder: what you owe for '+club.name:'Reminder: '+col().name+' for '+club.name)}&body=${encodeURIComponent(text)}`}
 function copyText(text,done){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(done),()=>prompt('Copy this:',text))}
-function markReminded(m){const t=Date.now();(useAll(m)?allCols(m):[col()]).forEach(c=>{S(m,c).rem=t});save();render()}
+function markReminded(m){const t=Date.now();if(useFam(m))famItems(m).forEach(({f,c})=>{S(f,c).rem=t});else(useAll(m)?allCols(m):[col()]).forEach(c=>{S(m,c).rem=t});save();render()}
 
 let rmIdx=null;
 function openRemind(i){
   rmIdx=i;const m=club.members[i];
-  $('rmName').textContent='Remind '+m.name;
-  const n=owedCols(m).length;
-  $('rmAllWrap').classList.toggle('hide',n<2);
-  $('rmAllTxt').textContent=`Include everything ${m.name.trim().split(/\s+/)[0]} owes (${n} collections, ${money(allTotal(m))} total)`;
+  rmHead(m);
   $('rmAll').checked=combineOn();
   rmFill(m);
   $('rmShare').classList.toggle('hide',!navigator.share);
-  $('rmMail').classList.toggle('hide',!m.email);
   openDlg('rmDlg');
+}
+// Title and "include everything" box: for a family it counts everyone in the family
+function rmHead(m){
+  const fs=famOf(m),fam=fs.length>1&&fs.filter(f=>owedCols(f).length).length>1;
+  $('rmName').textContent='Remind '+(useFam(m)?'the '+famName(m):m.name);
+  const n=fam?fs.reduce((a,f)=>a+owedCols(f).length,0):owedCols(m).length,cur=fam?fs.filter(f=>isOpen(f)&&askNow(f,col())>0).length:1;
+  $('rmAllWrap').classList.toggle('hide',fam?n<=cur:n<2);
+  $('rmAllTxt').textContent=fam?`Include everything the ${famName(m)} owes (${n} items, ${money(fs.reduce((a,f)=>a+allTotal(f),0))} total)`:`Include everything ${firstName(m.name)} owes (${n} collections, ${money(allTotal(m))} total)`;
 }
 function rmFill(m){
   const np=nowPart(m);
+  $('rmName').textContent='Remind '+(useFam(m)?'the '+famName(m):m.name);
+  $('rmMail').classList.toggle('hide',!mailTo(m));
+  if(useFam(m)){$('rmSub').textContent=`The ${famName(m)} owes ${money(famTotal(m))} for ${famOf(m).filter(f=>famCols(f).length).length} people, in one pay link. Edit the message if you like.`;$('rmText').value=reminderMsg(m);return}
   $('rmSub').textContent=(useAll(m)?`Owes ${money(allTotal(m))} across ${owedCols(m).length} collections`
     :`Owes ${money(left(m))} for ${col().name}`+(np?` (${np.label.toLowerCase()}: ${money(np.amt)})`:''))+(overdue(m)?' · overdue':'')+'. Edit the message if you like.';
   $('rmText').value=reminderMsg(m);
@@ -806,15 +885,16 @@ $('mcShare').onclick=()=>navigator.share({files:[new File([mcBlob],mcName,{type:
 $('mcClose').onclick=()=>closeDlg('mcDlg');
 
 function openRemindAll(){
-  const open=club.members.map((m,i)=>({m,i})).filter(x=>isOpen(x.m));
+  // One row per family that pays together
+  const seen=new Set(),open=club.members.map((m,i)=>({m,i})).filter(x=>{if(!isOpen(x.m))return false;if(!useFam(x.m))return true;const k=famKey(x.m);if(seen.has(k))return false;seen.add(k);return true});
   $('raTitle').textContent=`Remind ${open.length} ${open.length===1?'person':'people'} who owe${open.length===1?'s':''}`;
   $('raList').innerHTML=open.map(({m,i})=>`
     <div class="row">
-      <div class="who"><b>${esc(initials(m.name))}</b><div>${esc(m.name)}<small>${useAll(m)?`${money(allTotal(m))} in ${owedCols(m).length} collections`:money(left(m))}${overdue(m)?' · overdue':''}</small></div></div>
+      <div class="who"><b>${esc(initials(useFam(m)?famName(m):m.name))}</b><div>${esc(useFam(m)?'The '+famName(m):m.name)}<small>${useFam(m)?`${money(famTotal(m))} for ${famOf(m).filter(f=>famCols(f).length).length} people`:useAll(m)?`${money(allTotal(m))} in ${owedCols(m).length} collections`:money(left(m))}${overdue(m)?' · overdue':''}</small></div></div>
       <div class="acts">
         <span class="sent hide" id="ra${i}">✓ Sent</span>
         <a class="btn small" data-ras="${i}" href="#">${navigator.share?'Send':'Text'}</a>
-        ${m.email?`<a class="btn ghost small" data-rae="${i}" href="#">Email</a>`:''}
+        ${mailTo(m)?`<a class="btn ghost small" data-rae="${i}" href="#">Email</a>`:''}
         <button class="btn ghost small" data-rac="${i}">Copy</button>
       </div>
     </div>`).join('');
@@ -982,7 +1062,7 @@ $('list').onclick=e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.status!=null)openStatus(+t.dataset.status);
   if(t.dataset.del!=null){const m=club.members[t.dataset.del];if(confirm('Remove '+m.name+'?')){club.members.splice(t.dataset.del,1);save();render();}}
-  if(t.dataset.copy!=null){const m=club.members[t.dataset.copy];copyText(linkFor(m),useAll(m)?'Link for everything they owe copied':'Pay link copied')};
+  if(t.dataset.copy!=null){const m=club.members[t.dataset.copy];copyText(linkFor(m),useFam(m)?`Pay link for the ${famName(m)} copied`:useAll(m)?'Link for everything they owe copied':'Pay link copied')};
   if(t.dataset.rem!=null)openRemind(+t.dataset.rem);
   if(t.dataset.rcpt!=null)openReceipt(+t.dataset.rcpt);
 };
@@ -1151,9 +1231,9 @@ $('backupBtn').onclick=()=>{
 function cell(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 $('csvBtn').onclick=()=>{
   const label={paid:'Paid',part:'Part paid',owes:'Owes',waived:'Waived'};
-  const rows=[['Collection','Due date','Name','Email','Status','Overdue','Dues','Own amount','Paid so far','Still owes','Next part','Next part amount','Next part due','Last reminded']];
+  const rows=[['Collection','Due date','Name','Email','Status','Overdue','Dues','Own amount','Paid so far','Still owes','Next part','Next part amount','Next part due','Last reminded','Family']];
   club.cols.forEach(c=>club.members.forEach(m=>{const rem=S(m,c).rem,np=nowPart(m,c);
-    rows.push([c.name,c.due||'',m.name,m.email||'',label[status(m,c)],overdue(m,c)?'Yes':'',status(m,c)==='waived'?0:due(m,c),custom(m,c)?'Yes':'',got(m,c),left(m,c),np?np.label:'',np?np.amt:'',np?np.date:'',rem?new Date(rem).toISOString().slice(0,10):''])}));
+    rows.push([c.name,c.due||'',m.name,m.email||'',label[status(m,c)],overdue(m,c)?'Yes':'',status(m,c)==='waived'?0:due(m,c),custom(m,c)?'Yes':'',got(m,c),left(m,c),np?np.label:'',np?np.amt:'',np?np.date:'',rem?new Date(rem).toISOString().slice(0,10):'',m.fam||''])}));
   if(club.spent.length){
     rows.push([],['Club spending'],['Date','What for','Amount']);
     [...club.spent].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([x.date,x.what,x.amt]));
