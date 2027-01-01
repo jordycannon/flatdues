@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birthday Dinner Split Calculator (Birthday Person Eats Free) | FlatDues</title>
+<meta property="og:title" content="Birthday Dinner Split Calculator (Birthday Person Eats Free) | FlatDues">
+<meta property="og:description" content="Free birthday dinner split calculator: cover the birthday person's meal and split the bill evenly or by what each person ordered, with tax, tip, cake and Venmo pay links.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlatDues">
+<meta property="og:image" content="https://jordycannon.github.io/flatdues/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://jordycannon.github.io/flatdues/birthday-dinner-split-calculator.html">
+<meta name="description" content="Free birthday dinner split calculator: cover the birthday person's meal and split the bill evenly or by what each person ordered, with tax, tip, cake and Venmo pay links.">
+<link rel="canonical" href="https://jordycannon.github.io/flatdues/birthday-dinner-split-calculator.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g9:#173404;--g8:#27500A;--g6:#3B6D11;--g4:#639922;--g2:#C0DD97;--g1:#EAF3DE;--bg:#F4F8F3;--mut:#5b6b52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--g9);line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav a{color:var(--g8);font-weight:700;text-decoration:none}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;font-weight:800;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:17px;margin-bottom:28px}
+.card{background:#fff;border:1px solid #e3ead9;border-radius:18px;padding:24px;box-shadow:0 6px 24px rgba(23,52,4,.06)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d5dfcb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--g4);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tones button{padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.tones button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.result{margin-top:22px;background:var(--g9);color:#fff;border-radius:16px;padding:22px}
+.result .small{color:var(--g2);font-size:14px;margin-bottom:10px}
+#msg{white-space:pre-wrap;font-size:16px;line-height:1.6}
+.copy{margin-top:16px;background:var(--g2);color:var(--g9);border:none;padding:12px 20px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.cta{margin-top:28px;background:var(--g1);border-radius:16px;padding:22px}
+.cta h3{font-size:20px;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:var(--g6);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--g8);border:1px solid var(--g2);margin-left:6px}
+article{margin:40px 0}
+article h2{font-size:22px;margin:26px 0 8px}
+article p,article li{color:#33422b;margin-bottom:10px}
+article ul{padding-left:20px}
+footer{padding:40px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid #e3ead9;margin-top:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--g8);font-weight:600}
+@media(max-width:560px){.row{grid-template-columns:1fr}.tones{grid-template-columns:1fr 1fr}.btn.alt{margin-left:0}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.presets button{padding:8px 12px;border:1px solid #d5dfcb;background:#fff;border-radius:999px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.drop{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.drop td{padding:6px 0;border-top:1px solid rgba(255,255,255,.15)}
+.drop td:last-child{text-align:right;font-weight:700}
+.people{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.prow{display:grid;grid-template-columns:1.2fr 1fr 40px;gap:8px;align-items:center}
+.prow button{height:44px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-size:18px;color:var(--mut);cursor:pointer}
+.add{margin-top:10px;padding:10px 16px;border:1px dashed var(--g4);background:var(--g1);border-radius:999px;font:inherit;font-weight:700;color:var(--g8);cursor:pointer}
+.hint{color:var(--mut);font-size:13px;margin-top:4px}
+.res{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.res th{text-align:left;color:var(--g2);font-weight:600;font-size:13px;padding:4px 0}
+.res th:not(:first-child),.res td:not(:first-child){text-align:right}
+.res td{padding:7px 0;border-top:1px solid rgba(255,255,255,.15)}
+.res td:last-child{font-weight:800}
+.res td a{color:var(--g2);font-size:13px;font-weight:600}
+.big{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+#msg{overflow-wrap:anywhere}
+.tones button{min-height:44px}
+</style>
+<style>
+article.guide{margin:8px 0 0}
+article.guide h2{font-size:22px;margin:30px 0 8px}
+article.guide h3{font-size:17px;margin:20px 0 6px}
+article.guide p,article.guide li{color:#33422b;margin-bottom:10px;font-size:16px}
+article.guide ul,article.guide ol{padding-left:22px}
+.box{background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:16px 18px;margin:14px 0;font-variant-numeric:tabular-nums}
+.box pre{white-space:pre-wrap;font:inherit}
+.related{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.related a{display:block;background:#fff;border:1px solid #e3ead9;border-radius:14px;padding:14px 16px;color:var(--g8);font-weight:600;text-decoration:none}
+.related a span{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:44px;padding:10px 6px;border:1px solid #d5dfcb;background:#fff;border-radius:10px;font:inherit;font-weight:600;font-size:14px;color:var(--g8);cursor:pointer}
+.seg button.on{background:var(--g6);border-color:var(--g6);color:#fff}
+.res td+td,.res th+th{padding-left:10px}
+.res td:not(:first-child){white-space:nowrap}
+</style>
+<link rel="icon" href="/flatdues/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/flatdues/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/flatdues/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./">🟢 FlatDues</a><a href="./app.html?ref=birthday-split">Open app →</a></nav>
+<h1>Birthday Dinner Split Calculator</h1>
+<p class="sub">Taking a friend out for their birthday? Type the bill, and the birthday person's meal gets shared by everyone else. Split evenly or by what each person ordered, with tax, tip and the cake, plus pay links and a message for the group chat.</p>
+<div class="card">
+  <label>How do you want to split it?</label>
+  <div class="seg" id="mode"><button type="button" data-v="even" class="on">Evenly</button><button type="button" data-v="items">By what each person ordered</button></div>
+  <div id="evenBox">
+    <div class="row">
+      <div><label for="sub">Food and drinks, before tax and tip ($)</label><input id="sub" type="number" min="0" step="0.01" value="300" inputmode="decimal"></div>
+      <div><label for="ppl">People at the table (birthday people too)</label><input id="ppl" type="number" min="2" max="60" step="1" value="8" inputmode="numeric"></div>
+    </div>
+  </div>
+  <div id="itemsBox" hidden>
+    <label for="bdo">What the birthday person ordered ($)</label><input id="bdo" type="number" min="0" step="0.01" value="45" inputmode="decimal">
+    <label>Everyone paying, and what they ordered ($)</label>
+    <p class="hint">Before tax and tip. Put yourself first if you're paying the whole bill.</p>
+    <div class="people" id="people"></div>
+    <button type="button" class="add" id="addP">+ Add a person</button>
+  </div>
+  <div class="row">
+    <div><label for="tax">Tax on the bill ($)</label><input id="tax" type="number" min="0" step="0.01" value="24" inputmode="decimal"></div>
+    <div><label for="tip">Tip (% of food and drinks)</label><input id="tip" type="number" min="0" max="100" step="1" value="20" inputmode="decimal"></div>
+  </div>
+  <p class="hint">Check the receipt first: big tables often get an automatic tip ("gratuity" or "service charge"). If it's already there, set the tip to 0 and add it to the food and drinks.</p>
+  <div class="row">
+    <div id="bdBox"><label for="bd">Birthday people being treated</label><input id="bd" type="number" min="1" max="10" step="1" value="1" inputmode="numeric"></div>
+    <div><label for="cake">Cake, gift or decorations to split ($)</label><input id="cake" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+  </div>
+  <label for="venmo">Your Venmo username (optional, for pay links)</label><input id="venmo" placeholder="your-venmo-name">
+  <div class="result" id="out">
+    <div class="small" id="bigLabel">Each person pays</div>
+    <div class="big" id="share">$0</div>
+    <div class="small" id="detail"></div>
+    <table class="res" id="tbl"><thead><tr><th>Who</th><th>Own order</th><th>Birthday share</th><th>Total</th></tr></thead><tbody id="res"></tbody></table>
+    <div class="small" style="margin-top:18px">Message to send</div>
+    <div id="msg"></div>
+    <button class="copy" id="copyMsg">Copy message</button>
+  </div>
+</div>
+<section id="split-else" style="margin:28px 0 0"><h2 style="font-size:20px;margin:0 0 10px">Splitting something else?</h2><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./bill-split-calculator.html">🍽️ Regular dinner</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./tip-calculator.html">💵 Tip</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./pizza-party-calculator.html">🍕 Pizza party</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./who-owes-who-calculator.html">🔁 Who owes who</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./split-group-cost-calculator.html">🎁 Group gift</a><a style="display:inline-block;background:#fff;border:1px solid #C0DD97;border-radius:999px;padding:10px 14px;margin:0 6px 8px 0;font-weight:600;color:#27500A;text-decoration:none" href="./split-calculator.html">See all →</a></section>
+<article class="guide">
+<h2>How the math works</h2>
+<p><b>Evenly:</b> add the food and drinks, tax, tip and any cake, then divide by everyone except the birthday people. <b>By what each person ordered:</b> each person pays their own order plus its share of tax and tip, and the birthday person's meal (with its tax and tip) is split evenly between everyone paying. Shares are rounded up to the next cent, so whoever paid the bill is never short.</p>
+<div class="box"><b>Evenly: 8 people, 1 birthday</b><br>$300 food + $24 tax + $60 tip (20%) = $384<br>$384 ÷ 7 people paying = <b>$54.86 each</b><br>(Rounding up adds 2 cents in total.)</div>
+<div class="box"><b>By order: birthday person had $45, 8% tax, 20% tip</b><br>Each dollar ordered costs $1.28 with tax and tip<br>Birthday meal: $45 × 1.28 = $57.60 ÷ 4 people = $14.40 each<br>Ana ordered $30: $38.40 + $14.40 = <b>$52.80</b><br>Ben ordered $52: $66.56 + $14.40 = <b>$80.96</b></div>
+<h2>Even split or by order?</h2>
+<p>Even is simplest and works when everyone ordered about the same. If orders were very different, like a $14 salad next to a $48 steak and drinks, split by order so the light eaters don't pay for the big ones. Decide before the food comes, not when the bill lands.</p>
+<h2>More than one birthday?</h2>
+<p>Set "birthday people" to 2 (or more) in the even split. Everyone else covers them both. In the by-order split, put both birthday meals together in the birthday box.</p>
+<h2>Cake, a gift or decorations</h2>
+<p>Add them in the cake box and they're split between everyone paying, so the person who brought the cake gets paid back too. Many restaurants charge a small fee to cut a cake you bring, so ask when you book and add it in.</p>
+<p>The full guide on <a href="./how-to-split-a-restaurant-bill.html">how to split a restaurant bill with a big group</a> covers automatic tips, separate checks, drinks and settling up after.</p>
+</article>
+<div class="cta">
+  <h3>Planning birthdays for a whole group? 💸</h3>
+  <p>If your team, club or friend group collects money for birthdays, gifts or dinners all year, FlatDues gives each person their own pay link (Venmo, PayPal, Cash App or Zelle) and shows who's paid at a glance, so you only remind the person who still owes.</p>
+  <a class="btn" id="useIt" href="./app.html?ref=birthday-split">Try FlatDues</a>
+  <a class="btn alt" href="https://tally.so/r/NqWbQN">Get my new app every month</a>
+</div>
+<h2 style="font-size:20px;margin:36px 0 4px">More free tools and guides</h2>
+<div class="related"><a href="./how-to-split-a-restaurant-bill.html">Split a restaurant bill with a big group<span>Tax, tip, drinks and the birthday person</span></a><a href="./bill-split-calculator.html">Split the bill calculator<span>Dinner with tax and tip, by what each person ordered</span></a><a href="./tip-calculator.html">Tip calculator<span>Work out the tip and split it</span></a><a href="./how-to-split-a-group-gift.html">How to split a group gift<span>Coworker, teacher or friend gifts</span></a><a href="./payment-link-generator.html">Payment link generator<span>Venmo, PayPal and Cash App links</span></a></div>
+<footer>
+  <span>© 2026 FlatDues · Cannon Labs</span>
+  <span>Built by <a href="https://x.com/jordycannon_">Jordy Cannon</a></span>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const val=el=>{const v=parseFloat(el.value);return isFinite(v)&&v>0?v:0};
+const up=x=>Math.ceil(Math.round(x*1e6)/1e6*100-1e-9)/100;
+let mode='even';
+const start=[['Me',35],['Ana',30],['Ben',52],['Cal',28]];
+function addRow(name,amt){
+  if($('people').children.length>=20)return;
+  const d=document.createElement('div');d.className='prow';
+  const n=document.createElement('input');n.value=name;n.maxLength=30;n.placeholder='Name';n.setAttribute('aria-label','Name');
+  const e=document.createElement('input');e.type='number';e.min='0';e.step='0.01';e.inputMode='decimal';e.value=amt;e.setAttribute('aria-label','What they ordered ($)');
+  const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove person');
+  x.onclick=()=>{if($('people').children.length>1){d.remove();build()}};
+  [n,e].forEach(i=>i.addEventListener('input',build));
+  d.append(n,e,x);$('people').appendChild(d);
+}
+start.forEach(([a,b])=>addRow(a,b));
+$('addP').onclick=()=>{addRow('Person '+($('people').children.length+1),0);build()};
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.v;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));$('evenBox').hidden=mode!=='even';$('itemsBox').hidden=mode==='even';$('bdBox').style.visibility=mode==='even'?'visible':'hidden';build()});
+function payLink(vn,t){const a=document.createElement('a');a.href='https://venmo.com/'+encodeURIComponent(vn)+'?txn=pay&amount='+t.toFixed(2)+'&note='+encodeURIComponent('Birthday dinner 🎂');a.target='_blank';a.rel='noopener';a.textContent=' pay';return a}
+function build(){
+  const tax=val($('tax')),tipP=Math.min(val($('tip')),100)/100,cake=val($('cake'));
+  const vn=$('venmo').value.trim().replace(/^@/,'');
+  const tb=$('res');tb.replaceChildren();
+  let msg='',amtForApp=0;
+  if(mode==='even'){
+    $('tbl').hidden=true;
+    const sub=val($('sub')),ppl=Math.max(0,Math.floor(val($('ppl')))),bd=Math.max(1,Math.floor(val($('bd'))||1));
+    const payers=ppl-bd,tip=Math.round(sub*tipP*100)/100,total=sub+tax+tip+cake;
+    $('bigLabel').textContent='Each person pays';
+    if(payers<1||!sub){$('share').textContent='$0';$('detail').textContent=payers<1?'Add more people than birthday people.':'Type the food and drinks total.';$('msg').textContent='';return}
+    const per=up(total/payers);amtForApp=per;
+    $('share').textContent=money(per);
+    $('detail').textContent=money(sub)+' food + '+money(tax)+' tax + '+money(tip)+' tip'+(cake?' + '+money(cake)+' cake':'')+' = '+money(total)+' ÷ '+payers+' paying · '+bd+' birthday '+(bd===1?'person':'people')+' free 🎂';
+    msg='Birthday dinner 🎂 total '+money(total)+' (food, tax, tip'+(cake?', cake':'')+')\n'+(bd===1?'The birthday person is':'The birthday people are')+' on us, so it\'s '+money(total)+' ÷ '+payers+' = '+money(per)+' each'+(vn?'\nVenmo: @'+vn+' https://venmo.com/'+encodeURIComponent(vn)+'?txn=pay&amount='+per.toFixed(2):'')+'\nThanks everyone!';
+  } else {
+    $('tbl').hidden=false;
+    const bdo=val($('bdo'));
+    const ppl=[...$('people').children].map((r,i)=>{const [n,e]=r.querySelectorAll('input');return{name:n.value.trim()||('Person '+(i+1)),amt:Math.round(val(e)*100)/100}});
+    const sub=bdo+ppl.reduce((s,p)=>s+p.amt,0);
+    const rate=sub>0?1+tax/sub+tipP:1;
+    const bdShare=ppl.length?(bdo*rate+cake)/ppl.length:0;
+    let total=0,back=0;const lines=[];
+    ppl.forEach((p,i)=>{
+      const own=p.amt*rate,t=up(own+bdShare);total+=t;if(i>0)back+=t;
+      const tr=document.createElement('tr');
+      [p.name,money(Math.round(own*100)/100),money(Math.round(bdShare*100)/100)].forEach(s=>{const td=document.createElement('td');td.textContent=s;tr.appendChild(td)});
+      const td=document.createElement('td');td.textContent=money(t);
+      if(i>0&&vn&&t>0)td.append(document.createElement('br'),payLink(vn,t));
+      tr.appendChild(td);tb.appendChild(tr);if(i>0)lines.push(p.name+' '+money(t));
+    });
+    const tip=Math.round(sub*tipP*100)/100,bill=sub+tax+tip+cake;
+    amtForApp=ppl.length?Math.ceil(bill/ppl.length):0;
+    $('bigLabel').textContent="Each person's share of the birthday meal"+(cake?' and cake':'');
+    $('share').textContent=money(up(bdShare));
+    $('detail').textContent='Whole bill '+money(bill)+' · each $1 ordered costs '+money(rate)+' with tax and tip · '+money(back)+' comes back to you';
+    msg=!sub?'':'Birthday dinner 🎂 whole bill '+money(bill)+'\nYour own order + tax and tip, plus '+money(up(bdShare))+' each for the birthday meal'+(cake?' and cake':'')+':\n'+lines.join(' · ')+(vn?'\nVenmo: @'+vn:'')+'\nThanks everyone!';
+  }
+  $('msg').textContent=msg;
+  $('useIt').href='./app.html?ref=birthday-split'+(amtForApp>0?'&amount='+Math.ceil(amtForApp):'')+'&club='+encodeURIComponent('Birthday dinner');
+}
+['sub','ppl','bd','bdo','tax','tip','cake','venmo'].forEach(id=>$(id).addEventListener('input',build));
+async function copyMsg(){const btn=$('copyMsg'),o=btn.textContent;try{await navigator.clipboard.writeText($('msg').textContent);btn.textContent='Copied ✓'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent=o,1600)}
+$('copyMsg').onclick=copyMsg;
+build();
+</script>
+<script src="./share.js"></script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
