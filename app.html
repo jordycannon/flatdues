@@ -65,6 +65,8 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
 .chip.sm{font-size:13px;padding:5px 10px;white-space:nowrap}
 @media(max-width:360px){#spList .who>b{display:none}}
 #spList .row{flex-wrap:nowrap}#spList .who{flex:1 1 auto}#spList .acts{flex:none;padding-left:0;display:flex;align-items:center;gap:6px}
+.wholist{display:grid;gap:6px;max-height:220px;overflow:auto;border:1px solid #E3E6EA;border-radius:12px;padding:10px 12px;margin-top:6px}.wholist label{font-weight:500}
+.whobar{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}.whobar .linkbtn{white-space:nowrap;margin-left:12px}
 .newtag{font-size:11px;font-weight:700;color:#fff;background:var(--g4);padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
 .qrimg{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:6px 0 4px}
 #qrPrint{display:none}
@@ -337,6 +339,14 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
     <div id="colInst"></div>
     <p class="hint" id="colInstHint"></p>
   </div>
+  <div id="colWhoWrap" class="hide">
+    <div class="checks" style="margin-top:14px"><label><input type="checkbox" id="colWho"> Only some members owe this <span class="newtag">NEW</span></label></div>
+    <div id="colWhoBox" class="hide">
+      <div class="whobar"><span class="mut">Tick who owes it, like who came to the game.</span><button type="button" class="linkbtn" id="colWhoAll">Untick all</button></div>
+      <div class="wholist checks" id="colWhoList"></div>
+    </div>
+    <p class="hint hide" id="colWhoHint"></p>
+  </div>
   <div id="colAskWrap">
     <div class="checks" style="margin-top:14px"><label><input type="checkbox" id="colAskOn"> Ask members a question <span class="newtag">NEW</span></label></div>
     <div id="colAskBox" class="hide"><label for="colAsk">Your question</label><input id="colAsk" maxlength="60" placeholder="Jersey size? (S, M, L, XL)"></div>
@@ -451,7 +461,7 @@ function due(m,c=col()){return base(m,c)-ebOff(m,c)+lfFee(m,c)}
 function got(m,c=col()){const s=status(m,c),d=due(m,c);return s==='paid'?d:s==='part'?Math.min(S(m,c).part,d):0}
 function left(m,c=col()){return status(m,c)==='waived'?0:Math.max(due(m,c)-got(m,c),0)}
 function isOpen(m,c=col()){const s=status(m,c);return s==='owes'||s==='part'}
-function setStatus(m,s,part){const x=S(m);if(s==='paid'&&!x.paid)x.pd=Date.now();if(s!=='paid'){delete x.pd;delete x.rc}x.paid=s==='paid';x.waived=s==='waived';x.part=s==='part'?part:0}
+function setStatus(m,s,part){const x=S(m);delete x.out;if(s==='paid'&&!x.paid)x.pd=Date.now();if(s!=='paid'){delete x.pd;delete x.rc}x.paid=s==='paid';x.waived=s==='waived';x.part=s==='part'?part:0}
 
 // Pay in parts
 function nParts(c=col()){return c.inst&&c.inst.length>1?c.inst.length:1}
@@ -583,7 +593,7 @@ function linkFor(m){return useFam(m)?famLink(m):useAll(m)?allLink(m):payLink(m)}
 function pillText(m){
   const s=status(m);
   if(s==='paid')return 'Paid';
-  if(s==='waived')return 'Waived';
+  if(s==='waived')return S(m).out?'Not in this one':'Waived';
   if(s==='part')return 'Paid '+money(got(m))+' · owes '+money(left(m));
   return 'Owes '+money(due(m));
 }
@@ -606,7 +616,9 @@ function render(){
     if(part)bits.push(`${part} part paid`);
     bits.push(`${owes} still owe`);
     if(late)bits.push(`${late} overdue`);
-    if(waived)bits.push(`${waived} waived`);
+    const outN=ms.filter(m=>status(m)==='waived'&&S(m).out).length;
+    if(waived-outN)bits.push(`${waived-outN} waived`);
+    if(outN)bits.push(`${outN} not in this one`);
     $('dCount').textContent=bits.join(' · ');
   }
   const open=ms.filter(m=>isOpen(m)).length;
@@ -928,6 +940,7 @@ function openCol(mode){
   const lf=mode==='edit'&&c.lf?c.lf:null;
   $('colLf').checked=!!lf;$('colLfAmt').value=lf?lf.amt:'';lfUI();
   const ask=!isNew&&c.ask?c.ask:'';$('colAskOn').checked=!!ask;$('colAsk').value=ask;askUI();
+  $('colWhoWrap').classList.toggle('hide',!isNew||club.members.length<2);$('colWho').checked=false;drawWho();
   $('colDel').classList.toggle('hide',mode!=='edit'||club.cols.length<2);
   // Carry over: on a new round, members who still owe keep that amount on its own collection
   const ow=mode==='round'?club.members.filter(m=>left(m,c)>0):[];
@@ -973,6 +986,24 @@ $('colEbOff').oninput=ebUI;$('colEbBy').oninput=ebUI;$('colEbBy').onchange=ebUI;
 function askUI(){const on=$('colAskOn').checked;$('colAskBox').classList.toggle('hide',!on);$('colAskHint').classList.toggle('hide',!on)}
 $('colAskOn').onchange=()=>{askUI();if($('colAskOn').checked)$('colAsk').focus()};
 
+// Only some members owe this: tick who owes (like who came to a game). The rest show as "Not in this one".
+function whoPicked(){return [...$('colWhoList').querySelectorAll('input:checked')].map(x=>+x.value)}
+function whoOn(){return $('colWho').checked&&!$('colWhoWrap').classList.contains('hide')}
+function drawWho(){
+  $('colWhoList').innerHTML=club.members.map((m,i)=>`<label><input type="checkbox" value="${i}" checked> ${esc(m.name)}</label>`).join('');
+  whoUI();
+}
+function whoUI(){
+  const on=whoOn();$('colWhoBox').classList.toggle('hide',!on);$('colWhoHint').classList.toggle('hide',!on);
+  const k=whoPicked().length,n=club.members.length;
+  $('colWhoAll').textContent=k?'Untick all':'Tick all';
+  $('colWhoHint').textContent=`${k} of ${n} members owe this. The others show as "Not in this one" and get no pay link or reminder for it.`;
+  if(splitFrom){const d=on?k:n;if(d)$('colAmt').value=Math.ceil(splitFrom.amt/d);splitHint()}
+}
+$('colWho').onchange=whoUI;
+$('colWhoList').onchange=whoUI;
+$('colWhoAll').onclick=()=>{const on=!whoPicked().length;$('colWhoList').querySelectorAll('input').forEach(x=>x.checked=on);whoUI()};
+
 $('colSave').onclick=()=>{
   const name=$('colName').value.trim(),amount=Math.round(Number($('colAmt').value)),n=+$('colParts').value;
   let due=validDate($('colDue').value),inst=null;
@@ -1008,6 +1039,11 @@ $('colSave').onclick=()=>{
     ask=$('colAsk').value.trim().replace(/\s+/g,' ').slice(0,60);
     if(!ask){$('colErr').textContent='Type the question you want to ask, or untick it.';return}
   }
+  let who=null;
+  if(colMode==='new'&&whoOn()){
+    who=whoPicked();
+    if(!who.length){$('colErr').textContent='Tick at least one member who owes this.';return}
+  }
   const fields={name,amount,due};
   // Work out what's still owed before the round resets
   let co=null;
@@ -1015,7 +1051,9 @@ $('colSave').onclick=()=>{
     const c=col(),ls=club.members.map(m=>[m,left(m,c)]),mx=Math.max(0,...ls.map(x=>x[1]));
     if(mx>0)co={name:('Still owed: '+c.name).slice(0,60),amount:mx,due:c.due||'',ls};
   }
-  if(colMode==='new'){const id=newId(),c={id,...fields};if(inst)c.inst=inst;if(eb)c.eb=eb;if(lf)c.lf=lf;if(ask)c.ask=ask;club.cols.push(c);club.cur=id;toast(name+' added')}
+  if(colMode==='new'){const id=newId(),c={id,...fields};if(inst)c.inst=inst;if(eb)c.eb=eb;if(lf)c.lf=lf;if(ask)c.ask=ask;club.cols.push(c);club.cur=id;
+    if(who&&who.length<club.members.length)club.members.forEach((m,i)=>{if(!who.includes(i))m.s[id]={waived:true,out:true}});
+    toast(name+' added')}
   else{const c=col();if(colMode==='round')club.carry=(club.carry||0)+club.members.reduce((a,m)=>a+got(m,c),0);Object.assign(c,fields);if(inst)c.inst=inst;else delete c.inst;if(eb)c.eb=eb;else delete c.eb;if(lf)c.lf=lf;else delete c.lf;if(ask)c.ask=ask;else delete c.ask;
     if(colMode==='round'){const id=col().id;club.members.forEach(m=>{const a=m.s[id]&&m.s[id].amt;delete m.s[id];if(a>0)m.s[id]={amt:a}});
       if(co){const nid=newId();club.cols.push({id:nid,name:co.name,amount:co.amount,due:co.due});co.ls.forEach(([m,l])=>{m.s[nid]=l>0?(l===co.amount?{}:{amt:l}):{waived:true}})}
@@ -1171,7 +1209,7 @@ $('spAdd').onclick=addSpend;
 let splitFrom=null;
 function splitHint(){
   if(!splitFrom)return;
-  const n=club.members.length,a=Math.round(Number($('colAmt').value)),t=a*n;
+  const n=whoOn()?whoPicked().length:club.members.length,a=Math.round(Number($('colAmt').value)),t=a*n;
   $('colSub').textContent=a>0?`${money(splitFrom.amt)} split by ${n} ${n===1?'member':'members'}: ${money(a)} each, ${money(t)} in all.`+(t>splitFrom.amt?' Rounded up to whole dollars so the club isn\'t short.':t<splitFrom.amt?` That's ${money(splitFrom.amt-t)} short of the cost.`:'')+' Add a due date if you like, then save and send pay links.':`${money(splitFrom.amt)} split by ${n} ${n===1?'member':'members'}.`;
 }
 function openSplit(x){
@@ -1200,7 +1238,7 @@ function shareLink(){
   // Waived members show as "all set" so scholarships stay private
   const code=m=>{const s=status(m);return s==='paid'||s==='waived'?1:s==='part'?2:0};
   const d={v:1,c:club.name,r:c.name,t:Date.now(),
-    m:club.members.map(m=>{const r=[full?m.name.trim():shortName(m.name),code(m)];if(overdue(m))r[2]=1;if(amts&&isOpen(m))r[3]=left(m);return r})};
+    m:club.members.filter(m=>!S(m,c).out).map(m=>{const r=[full?m.name.trim():shortName(m.name),code(m)];if(overdue(m))r[2]=1;if(amts&&isOpen(m))r[3]=left(m);return r})};
   if(c.due)d.u=c.due;
   if(nParts(c)>1)d.p=c.inst;
   if(amts){d.g=club.members.reduce((a,m)=>a+got(m),0);d.x=club.members.reduce((a,m)=>a+(status(m)==='waived'?0:due(m)),0)}
@@ -1233,7 +1271,7 @@ $('csvBtn').onclick=()=>{
   const label={paid:'Paid',part:'Part paid',owes:'Owes',waived:'Waived'};
   const rows=[['Collection','Due date','Name','Email','Status','Overdue','Dues','Own amount','Paid so far','Still owes','Next part','Next part amount','Next part due','Last reminded','Family']];
   club.cols.forEach(c=>club.members.forEach(m=>{const rem=S(m,c).rem,np=nowPart(m,c);
-    rows.push([c.name,c.due||'',m.name,m.email||'',label[status(m,c)],overdue(m,c)?'Yes':'',status(m,c)==='waived'?0:due(m,c),custom(m,c)?'Yes':'',got(m,c),left(m,c),np?np.label:'',np?np.amt:'',np?np.date:'',rem?new Date(rem).toISOString().slice(0,10):'',m.fam||''])}));
+    rows.push([c.name,c.due||'',m.name,m.email||'',status(m,c)==='waived'&&S(m,c).out?'Not in this one':label[status(m,c)],overdue(m,c)?'Yes':'',status(m,c)==='waived'?0:due(m,c),custom(m,c)?'Yes':'',got(m,c),left(m,c),np?np.label:'',np?np.amt:'',np?np.date:'',rem?new Date(rem).toISOString().slice(0,10):'',m.fam||''])}));
   if(club.spent.length){
     rows.push([],['Club spending'],['Date','What for','Amount']);
     [...club.spent].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([x.date,x.what,x.amt]));
@@ -1249,7 +1287,7 @@ function validBackup(d){
   else if(!(Number(c.amount)>0))return null;
   c.members=c.members.filter(m=>m&&typeof m.name==='string'&&m.name.trim()).map(m=>Object.assign({},m,{name:m.name.trim(),email:typeof m.email==='string'?m.email:''}));
   const out=norm(c);
-  out.members.forEach(m=>Object.keys(m.s).forEach(k=>{const x=m.s[k]||{};m.s[k]={paid:!!x.paid,waived:!!x.waived,part:Number(x.part)>0?Math.round(Number(x.part)):0,rem:Number(x.rem)>0?Number(x.rem):undefined,amt:Number(x.amt)>0?Math.round(Number(x.amt)):undefined}}));
+  out.members.forEach(m=>Object.keys(m.s).forEach(k=>{const x=m.s[k]||{};m.s[k]={paid:!!x.paid,waived:!!x.waived,out:x.waived&&x.out?true:undefined,part:Number(x.part)>0?Math.round(Number(x.part)):0,rem:Number(x.rem)>0?Number(x.rem):undefined,amt:Number(x.amt)>0?Math.round(Number(x.amt)):undefined}}));
   return out;
 }
 function pickRestore(){$('restoreFile').value='';$('restoreFile').click()}
