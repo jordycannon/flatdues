@@ -229,6 +229,18 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
 </div>
 </div>
 
+<!-- FREE LIMIT: 5 members free, more with a plan -->
+<dialog id="upDlg">
+  <h2>Your free 5 members are in</h2>
+  <p class="mut" id="upSub" style="margin-bottom:12px"></p>
+  <div class="opts">
+    <a class="btn" href="https://buy.stripe.com/4gMaEQ0yveCwgO12Z543S00">Unlimited members, $15 a month</a>
+    <a class="btn ghost" href="https://buy.stripe.com/fZu8wIbd966041f57d43S01">Pay yearly, $150 (save $30)</a>
+  </div>
+  <p class="hint" style="margin-top:10px">Cancel anytime. Everything you've set up stays right here.</p>
+  <div style="text-align:center;margin-top:10px"><button class="linkbtn" id="upClose">Keep using it free</button></div>
+</dialog>
+
 <dialog id="stDlg">
   <h2 id="stName"></h2>
   <p class="mut" id="stDue"></p>
@@ -387,9 +399,17 @@ select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px sol
 const KEY='flatdues-club';
 const $=id=>document.getElementById(id);
 let club=norm(load());
+// Free for up to 5 members. Stripe sends buyers back to app.html?paid=1, which unlocks this device; the backup file carries it to others.
+const FREE_MAX=5,PRO='flatdues_paid',REST='flatdues_rest';
+let pro=false;try{pro=localStorage.getItem(PRO)==='1'}catch(e){}
+const justPaid=new URLSearchParams(location.search).get('paid')==='1';
+if(justPaid){pro=true;try{localStorage.setItem(PRO,'1')}catch(e){}history.replaceState(null,'',location.pathname)}
+function unlocked(){return pro||!!(club&&club.pro)}
+function room(){return unlocked()?Infinity:Math.max(0,FREE_MAX-club.members.length)}
+function askUpgrade(t){$('upSub').textContent=t||'FlatDues is free for up to 5 members. Pick a plan to add the rest of your group.';$('upDlg').showModal()}
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(club))}catch(e){}}
+function save(){if(club&&pro)club.pro=true;try{localStorage.setItem(KEY,JSON.stringify(club))}catch(e){}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function initials(n){return n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -1107,6 +1127,7 @@ $('list').onclick=e=>{
 
 function addMember(){
   const name=$('mName').value.trim();if(!name){$('mName').focus();return}
+  if(room()<1){askUpgrade();return}
   club.members.push({name,email:$('mEmail').value.trim(),s:{}});
   $('mName').value='';$('mEmail').value='';save();render();$('mName').focus();
 }
@@ -1167,15 +1188,18 @@ $('pasteAdd').onclick=()=>{
   const people=parseRoster($('pasteText').value);
   if(!people.length){toast('No names found. Put one person per line.');return}
   const have=new Map(club.members.map(m=>[m.name.toLowerCase(),m]));
-  let added=0,skipped=0,rated=0;
+  let added=0,skipped=0,rated=0;const rest=[];
   people.forEach(p=>{const k=p.name.toLowerCase(),old=have.get(k);
     if(old){ // already on the list: update their rate (and email if missing)
       if(p.email&&!old.email)old.email=p.email;
       if(p.amt>0&&due(old)!==p.amt){applyAmt(old,p.amt);rated++}else skipped++;
       return}
+    if(room()<1){rest.push([p.name,p.email,p.amt||''].filter(Boolean).join(', '));return}
     const m={name:p.name,email:p.email,s:{}};club.members.push(m);have.set(k,m);
     if(p.amt>0)applyAmt(m,p.amt);added++});
-  save();render();$('pasteText').value='';$('pasteBox').classList.add('hide');
+  save();render();$('pasteText').value=rest.join('\n');$('pasteBox').classList.toggle('hide',!rest.length);
+  if(rest.length){try{sessionStorage.setItem(REST,rest.join('\n'))}catch(e){}
+    askUpgrade(`FlatDues is free for up to 5 members. ${rest.length} more ${rest.length===1?'person is':'people are'} still waiting in your list. Pick a plan to add them.`);return}
   const bits=[`Added ${added} member${added===1?'':'s'}`];
   if(rated)bits.push(`updated ${rated} rate${rated===1?'':'s'}`);
   if(skipped)bits.push(`${skipped} already on your list`);
@@ -1359,6 +1383,10 @@ window.addEventListener('afterprint',()=>document.body.classList.remove('printqr
 var qrFor=null;
 function fillQrAmt(){if(!club)return;const k=club.cur+':'+col().amount;if(qrFor===k)return;qrFor=k;$('qrAmt').value=club.qrAmt&&club.qrCol===k?club.qrAmt:col().amount}
 if(club&&club.share){$('shFull').checked=!!club.share.full;$('shAmt').checked=!!club.share.amts}
+$('upClose').onclick=()=>$('upDlg').close();
+if(justPaid){let w='';try{w=sessionStorage.getItem(REST)||'';sessionStorage.removeItem(REST)}catch(e){}
+  if(w&&club){$('pasteText').value=w;$('pasteBox').classList.remove('hide')}
+  setTimeout(()=>toast(w&&club?'Thank you! Tap Add everyone to add the rest.':'Thank you! You can add as many members as you like.'),300)}
 if(club){save();render();show('dash')}else{openSetup();const q=new URLSearchParams(location.search),a=Math.round(Number(q.get('amount')));if(a>0&&!$('cAmt').value)$('cAmt').value=a;const cn=(q.get('club')||'').slice(0,60);if(cn&&!$('cName').value)$('cName').value=cn}
 </script>
 <script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
